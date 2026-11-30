@@ -106,7 +106,7 @@
         <div class="card-header dashboard-panel-header py-3">
             <h2 class="h5 fw-bold mb-0">Notifikasi</h2>
         </div>
-        <div class="card-body">
+        <div class="card-body dashboard-notification-list app-scrollable">
             @forelse ($notifications as $notification)
                 <article class="notification-item">
                     <div class="d-flex justify-content-between flex-wrap gap-2">
@@ -200,6 +200,7 @@
         </div>
 
         <div class="card-body">
+            <div class="announcement-list-scroll app-scrollable">
             <div class="row g-3">
                 @forelse ($announcements as $announcement)
                     <div class="col-md-6">
@@ -208,7 +209,7 @@
                                 {{ $announcement->created_at->format('d M Y') }}
                             </div>
                             <h3 class="h6 fw-bold mt-2">{{ $announcement->title }}</h3>
-                            <p class="text-secondary mb-0">{{ $announcement->content }}</p>
+                            <p class="text-secondary mb-0 announcement-content-scroll app-scrollable">{{ $announcement->content }}</p>
                         </article>
                     </div>
                 @empty
@@ -216,6 +217,7 @@
                         <p class="text-secondary mb-0">Belum ada pengumuman.</p>
                     </div>
                 @endforelse
+            </div>
             </div>
         </div>
     </section>

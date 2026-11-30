@@ -49,9 +49,11 @@ class DonorSchedule extends Model
 
     public function getMapUrlAttribute(): ?string
     {
-        return filter_var($this->location, FILTER_VALIDATE_URL)
-            ? $this->location
-            : null;
+        if (filter_var($this->location, FILTER_VALIDATE_URL)) {
+            return $this->location;
+        }
+
+        return null;
     }
 
     public function registrations(): HasMany

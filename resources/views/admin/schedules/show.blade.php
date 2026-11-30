@@ -6,8 +6,16 @@
 @section('content')
 @php
     $scheduleIsFull = $schedule->registered_count >= $schedule->quota;
-    $scheduleStatusText = $scheduleIsFull ? 'Penuh' : ($schedule->status === 'open' ? 'Dibuka' : 'Ditutup');
-    $scheduleBadgeClass = $scheduleIsFull ? 'text-bg-danger' : ($schedule->status === 'open' ? 'text-bg-success' : 'text-bg-secondary');
+    $scheduleStatusText = 'Ditutup';
+    $scheduleBadgeClass = 'text-bg-secondary';
+
+    if ($scheduleIsFull) {
+        $scheduleStatusText = 'Penuh';
+        $scheduleBadgeClass = 'text-bg-danger';
+    } elseif ($schedule->status === 'open') {
+        $scheduleStatusText = 'Dibuka';
+        $scheduleBadgeClass = 'text-bg-success';
+    }
 @endphp
 <div class="d-flex flex-column flex-xl-row justify-content-between align-items-start gap-3 mb-4">
     <div>
@@ -36,9 +44,39 @@
         </div>
         <div class="row g-3">
             <div class="col-md-6 col-xl-4"><div class="detail-field"><div class="detail-label">Tanggal dan waktu</div><div class="fw-semibold">{{ $schedule->schedule_date->format('d M Y') }} · {{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</div></div></div>
-            <div class="col-md-6 col-xl-4"><div class="detail-field"><div class="detail-label">Lokasi</div><div>@if ($schedule->map_url)<a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->map_address }}</a>@else{{ $schedule->map_address }}@endif</div></div></div>
-            <div class="col-md-6 col-xl-4"><div class="detail-field"><div class="detail-label">Kuota pendonor</div><div class="fw-semibold">{{ $schedule->registered_count }}/{{ $schedule->quota }} pendaftar</div></div></div>
-            <div class="col-md-6 col-xl-4"><div class="detail-field"><div class="detail-label">Nominal pembayaran</div><div class="fw-bold text-danger">Rp {{ number_format((int) $schedule->amount, 0, ',', '.') }}</div></div></div>
+            <div class="col-md-6 col-xl-4">
+                <div class="detail-field">
+                    <div class="detail-label">Lokasi</div>
+                    <div>
+                        @if ($schedule->map_url)
+                            <a
+                                class="map-location"
+                                href="{{ $schedule->map_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >{{ $schedule->map_address }}</a>
+                        @else
+                            {{ $schedule->map_address }}
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <div class="detail-field">
+                    <div class="detail-label">Kuota pendonor</div>
+                    <div class="fw-semibold">
+                        {{ $schedule->registered_count }}/{{ $schedule->quota }} pendaftar
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <div class="detail-field">
+                    <div class="detail-label">Nominal pembayaran</div>
+                    <div class="fw-bold text-danger">
+                        Rp {{ number_format((int) $schedule->amount, 0, ',', '.') }}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -50,9 +88,33 @@
 
 <form method="GET" action="{{ route('admin.schedules.show', $schedule) }}" class="card border-0 shadow-sm p-3 mb-3">
     <div class="row g-2 align-items-end">
-        <div class="col-md-6"><label for="search" class="form-label">Nama pendonor</label><input id="search" name="search" class="form-control" value="{{ request('search') }}" placeholder="Cari berdasarkan nama"></div>
-        <div class="col-md-4"><label for="date" class="form-label">Tanggal mendaftar</label><input id="date" type="date" name="date" class="form-control" value="{{ request('date') }}"></div>
-        <div class="col-md-2 d-flex gap-2"><button class="btn btn-danger flex-grow-1" type="submit">Cari</button><a class="btn btn-outline-secondary" href="{{ route('admin.schedules.show', $schedule) }}">Reset</a></div>
+        <div class="col-md-6">
+            <label for="search" class="form-label">Nama pendonor</label>
+            <input
+                id="search"
+                name="search"
+                class="form-control"
+                value="{{ request('search') }}"
+                placeholder="Cari berdasarkan nama"
+            >
+        </div>
+        <div class="col-md-4">
+            <label for="date" class="form-label">Tanggal mendaftar</label>
+            <input
+                id="date"
+                type="date"
+                name="date"
+                class="form-control"
+                value="{{ request('date') }}"
+            >
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button class="btn btn-danger flex-grow-1" type="submit">Cari</button>
+            <a
+                class="btn btn-outline-secondary"
+                href="{{ route('admin.schedules.show', $schedule) }}"
+            >Reset</a>
+        </div>
     </div>
 </form>
 
@@ -64,9 +126,24 @@
                 @forelse ($registrations as $registration)
                     @php
                         $registrationStatusText = match ($registration->registration_status) { 'approved' => 'Disetujui', 'rejected' => 'Ditolak', default => 'Menunggu' };
-                        $registrationBadgeClass = match ($registration->registration_status) { 'approved' => 'text-bg-success', 'rejected' => 'text-bg-danger', default => 'text-bg-warning' };
-                        $paymentStatusText = match ($registration->payment_status) { 'approved' => 'Terverifikasi', 'rejected' => 'Ditolak', default => $registration->payment_proof ? 'Menunggu verifikasi' : 'Belum dibayar' };
-                        $paymentBadgeClass = match ($registration->payment_status) { 'approved' => 'text-bg-success', 'rejected' => 'text-bg-danger', default => $registration->payment_proof ? 'text-bg-warning' : 'text-bg-secondary' };
+                        $registrationBadgeClass = match ($registration->registration_status) {
+                            'approved' => 'text-bg-success',
+                            'rejected' => 'text-bg-danger',
+                            default => 'text-bg-warning',
+                        };
+                        $paymentStatusText = 'Belum dibayar';
+                        $paymentBadgeClass = 'text-bg-secondary';
+
+                        if ($registration->payment_status === 'approved') {
+                            $paymentStatusText = 'Terverifikasi';
+                            $paymentBadgeClass = 'text-bg-success';
+                        } elseif ($registration->payment_status === 'rejected') {
+                            $paymentStatusText = 'Ditolak';
+                            $paymentBadgeClass = 'text-bg-danger';
+                        } elseif ($registration->payment_proof) {
+                            $paymentStatusText = 'Menunggu verifikasi';
+                            $paymentBadgeClass = 'text-bg-warning';
+                        }
                     @endphp
                     <tr class="table-row-link" data-row-href="{{ route('admin.schedules.registrations.show', [$schedule, $registration]) }}" tabindex="0" role="link" aria-label="Lihat pendaftaran {{ $registration->user?->name ?? 'pendonor' }}">
                         <td class="fw-semibold">{{ $registration->user?->name ?? 'Akun tidak tersedia' }}<div class="small text-danger fw-semibold">Lihat detail</div></td>
@@ -76,7 +153,15 @@
                         <td><span class="badge {{ $paymentBadgeClass }}">{{ $paymentStatusText }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-center text-secondary py-4">{{ request()->filled('search') || request()->filled('date') ? 'Tidak ada pendaftar yang cocok dengan pencarian.' : 'Belum ada akun yang mendaftar pada jadwal ini.' }}</td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">
+                            @if (request()->filled('search') || request()->filled('date'))
+                                Tidak ada pendaftar yang cocok dengan pencarian.
+                            @else
+                                Belum ada akun yang mendaftar pada jadwal ini.
+                            @endif
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

@@ -8,7 +8,8 @@
     <p class="text-secondary">Pilih jadwal donor yang sesuai. Pendaftaran tersedia bagi akun pendonor yang sudah disetujui.</p>
 </div>
 
-<div class="row g-3 mb-5 schedule-grid">
+<div class="schedule-list-scroll app-scrollable mb-5">
+<div class="row g-3 schedule-grid">
     @forelse ($schedules as $schedule)
         @php
             $registered = in_array($schedule->id, $registeredScheduleIds);
@@ -51,6 +52,7 @@
     @empty
         <div class="col-12"><div class="alert alert-info mb-0">Belum ada jadwal donor yang dibuka saat ini.</div></div>
     @endforelse
+</div>
 </div>
 
 @endsection

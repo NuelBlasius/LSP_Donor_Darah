@@ -158,9 +158,11 @@ class DonorRegistrationController extends Controller
                 );
         }
 
-        $scheduleStatusText = $schedule->status === 'open'
-            ? 'Jadwal dibuka'
-            : 'Jadwal ditutup';
+        if ($schedule->status === 'open') {
+            $scheduleStatusText = 'Jadwal dibuka';
+        } else {
+            $scheduleStatusText = 'Jadwal ditutup';
+        }
 
         return view(
             'donor.registrations.create',
@@ -462,33 +464,50 @@ class DonorRegistrationController extends Controller
                 'required',
                 'in:approved,rejected',
             ],
+            'registration_rejection_reason' => [
+                'required_if:registration_status,rejected',
+                'nullable',
+                'string',
+                'max:2000',
+            ],
         ]);
 
         DB::transaction(function () use (
             $registration,
             $data
         ) {
+            $rejectionReason = null;
+
+            if ($data['registration_status'] === 'rejected') {
+                $rejectionReason = trim($data['registration_rejection_reason']);
+            }
+
             $registration->update([
                 'registration_status' => $data['registration_status'],
+                'registration_rejection_reason' => $rejectionReason,
             ]);
 
             $approved =
                 $data['registration_status'] === 'approved';
+            $scheduleTitle = $registration->schedule?->title ?? '';
+
+            if ($approved) {
+                $notificationTitle = 'Pendaftaran disetujui';
+                $notificationMessage = 'Pendaftaran jadwal '
+                    .$scheduleTitle
+                    .' disetujui. Silakan lanjutkan pembayaran.';
+            } else {
+                $notificationTitle = 'Pendaftaran ditolak';
+                $notificationMessage = 'Pendaftaran jadwal '
+                    .$scheduleTitle
+                    .' ditolak. Alasan: '
+                    .$rejectionReason;
+            }
 
             DonorNotification::create([
                 'user_id' => $registration->user_id,
-
-                'title' => $approved
-                    ? 'Pendaftaran disetujui'
-                    : 'Pendaftaran ditolak',
-
-                'message' => $approved
-                    ? 'Pendaftaran jadwal '
-                        .($registration->schedule?->title ?? '')
-                        .' disetujui. Silakan lanjutkan pembayaran.'
-                    : 'Pendaftaran jadwal '
-                        .($registration->schedule?->title ?? '')
-                        .' ditolak.',
+                'title' => $notificationTitle,
+                'message' => $notificationMessage,
             ]);
         });
 
@@ -518,6 +537,12 @@ class DonorRegistrationController extends Controller
                 'required',
                 'in:approved,rejected',
             ],
+            'payment_rejection_reason' => [
+                'required_if:payment_status,rejected',
+                'nullable',
+                'string',
+                'max:2000',
+            ],
         ]);
 
         DB::transaction(function () use (
@@ -526,25 +551,36 @@ class DonorRegistrationController extends Controller
         ) {
             $approved =
                 $data['payment_status'] === 'approved';
+            $rejectionReason = null;
+            $scheduleTitle = $registration->schedule?->title ?? '';
+
+            if ($data['payment_status'] === 'rejected') {
+                $rejectionReason = trim($data['payment_rejection_reason']);
+            }
+
+            if ($approved) {
+                $notificationTitle = 'Pendaftaran donor telah dikonfirmasi';
+                $notificationMessage = 'Pembayaran Anda telah diverifikasi. Pendaftaran donor '
+                    .$scheduleTitle
+                    .' resmi terdaftar.';
+            } else {
+                $notificationTitle = 'Status pembayaran diperbarui';
+                $notificationMessage = 'Pembayaran pendaftaran '
+                    .$scheduleTitle
+                    .' ditolak. Alasan: '
+                    .$rejectionReason
+                    .' Silakan periksa bukti pembayaran dan kirim ulang.';
+            }
 
             $registration->update([
                 'payment_status' => $data['payment_status'],
+                'payment_rejection_reason' => $rejectionReason,
             ]);
 
             DonorNotification::create([
                 'user_id' => $registration->user_id,
-
-                'title' => $approved
-                    ? 'Pendaftaran donor telah dikonfirmasi'
-                    : 'Status pembayaran diperbarui',
-
-                'message' => $approved
-                    ? 'Pembayaran Anda telah diverifikasi. Pendaftaran donor '
-                        .($registration->schedule?->title ?? '')
-                        .' resmi terdaftar.'
-                    : 'Pembayaran pendaftaran '
-                        .($registration->schedule?->title ?? '')
-                        .' ditolak. Silakan periksa bukti pembayaran dan kirim ulang.',
+                'title' => $notificationTitle,
+                'message' => $notificationMessage,
             ]);
         });
 

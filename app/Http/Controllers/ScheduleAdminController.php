@@ -223,10 +223,12 @@ class ScheduleAdminController extends Controller
             (string) $request->input('amount', '0')
         );
 
+        if ($amount === '') {
+            $amount = '0';
+        }
+
         $request->merge([
-            'amount' => $amount === ''
-                ? 0
-                : (int) $amount,
+            'amount' => (int) $amount,
         ]);
 
         $data = $request->validate([
@@ -324,8 +326,10 @@ class ScheduleAdminController extends Controller
             return $url;
         }
 
-        return $expandedUrl && $this->isGoogleMapsUrl($expandedUrl)
-            ? $expandedUrl
-            : $url;
+        if ($expandedUrl && $this->isGoogleMapsUrl($expandedUrl)) {
+            return $expandedUrl;
+        }
+
+        return $url;
     }
 }

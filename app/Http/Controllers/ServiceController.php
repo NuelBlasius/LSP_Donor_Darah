@@ -23,12 +23,14 @@ class ServiceController extends Controller
             ->orderBy('schedule_date')
             ->get();
 
-        $registeredScheduleIds = Auth::check()
-            ? Auth::user()->donorRegistrations()
+        $registeredScheduleIds = [];
+
+        if (Auth::check()) {
+            $registeredScheduleIds = Auth::user()->donorRegistrations()
                 ->whereIn('registration_status', ['pending', 'approved'])
                 ->pluck('donor_schedule_id')
-                ->all()
-            : [];
+                ->all();
+        }
 
         return view('services.index', compact('registeredScheduleIds', 'schedules'));
     }

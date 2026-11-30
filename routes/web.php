@@ -23,9 +23,11 @@ Route::get('/', function () {
         return view('home');
     }
 
-    return Auth::user()->role === 'admin'
-        ? redirect()->route('admin.dashboard')
-        : redirect()->route('dashboard');
+    if (Auth::user()->role === 'admin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect()->route('dashboard');
 })->name('home');
 
 Route::get('/layanan', [ServiceController::class, 'index'])

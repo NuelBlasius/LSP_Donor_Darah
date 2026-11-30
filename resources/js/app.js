@@ -97,7 +97,11 @@ function renderChatMarkdown(markdown) {
         if (listMatch) {
             flushParagraph();
             const isOrdered = /^\d/.test(listMatch[1]);
-            const listTag = isOrdered ? 'ol' : 'ul';
+            let listTag = 'ul';
+
+            if (isOrdered) {
+                listTag = 'ol';
+            }
 
             if (!activeList || activeList.tagName.toLowerCase() !== listTag) {
                 flushList();
@@ -588,9 +592,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        preview.textContent = file
-            ? `File dipilih: ${file.name} (${Math.round(file.size / 1024)} KB). Gambar akan dioptimalkan sebelum dikirim.`
-            : '';
+        if (file) {
+            preview.textContent = `File dipilih: ${file.name} (${Math.round(file.size / 1024)} KB). Gambar akan dioptimalkan sebelum dikirim.`;
+        } else {
+            preview.textContent = '';
+        }
     });
 
     const uploadForm = document.getElementById(
@@ -911,7 +917,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const label = document.createElement('span');
         label.className = 'chat-message-label';
-        label.textContent = role === 'user' ? 'Anda' : 'Asisten';
+        if (role === 'user') {
+            label.textContent = 'Anda';
+        } else {
+            label.textContent = 'Asisten';
+        }
 
         const content = document.createElement('div');
         content.className = 'chat-message-content';
@@ -933,10 +943,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const history = Array.from(transcript.querySelectorAll('[data-chat-turn="true"]'))
-            .map((chatMessage) => ({
-                role: chatMessage.classList.contains('chat-message-user') ? 'user' : 'assistant',
-                text: chatMessage.querySelector('.chat-message-content').textContent,
-            }))
+            .map((chatMessage) => {
+                let role = 'assistant';
+
+                if (chatMessage.classList.contains('chat-message-user')) {
+                    role = 'user';
+                }
+
+                return {
+                    role,
+                    text: chatMessage.querySelector('.chat-message-content').textContent,
+                };
+            })
             .slice(-11);
 
         appendMessage('user', message);
@@ -957,11 +975,18 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const data = await response.json();
             const replyContent = waitingMessage.querySelector('.chat-message-content');
-            const replyText = response.ok
-                ? data.reply
-                : (data.message ?? 'Permintaan belum dapat diproses. Silakan coba kembali.');
+            let replyText = data.message ?? 'Permintaan belum dapat diproses. Silakan coba kembali.';
+
+            if (response.ok) {
+                replyText = data.reply;
+            }
+
             replyContent.replaceChildren(renderChatMarkdown(replyText));
-            status.textContent = response.ok ? 'Jawaban AI bersifat edukatif.' : 'Silakan periksa konfigurasi lalu coba kembali.';
+            if (response.ok) {
+                status.textContent = 'Jawaban AI bersifat edukatif.';
+            } else {
+                status.textContent = 'Silakan periksa konfigurasi lalu coba kembali.';
+            }
         } catch {
             waitingMessage.querySelector('.chat-message-content').textContent = 'Terjadi kendala saat menghubungi chatbot. Silakan coba kembali.';
             status.textContent = 'Koneksi chatbot terganggu.';

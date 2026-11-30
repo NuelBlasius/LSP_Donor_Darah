@@ -171,7 +171,13 @@
                     </button>
 
                     <div>
-                        <h1 class="h4 fw-bold mb-0">{{ $isAdmin ? 'Dashboard Admin' : trim($__env->yieldContent('page-title', $pageTitle)) }}</h1>
+                        <h1 class="h4 fw-bold mb-0">
+                            @if ($isAdmin)
+                                Dashboard Admin
+                            @else
+                                {{ trim($__env->yieldContent('page-title', $pageTitle)) }}
+                            @endif
+                        </h1>
                         <div class="small text-secondary d-none d-sm-block">
                             Sistem Pendaftaran Donor Darah Online
                         </div>

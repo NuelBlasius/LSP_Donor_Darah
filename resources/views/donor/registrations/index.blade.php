@@ -85,11 +85,21 @@
                             <span class="badge {{ $registrationBadgeClass }}">
                                 {{ $registrationStatusText }}
                             </span>
+                            @if ($registration->registration_status === 'rejected' && $registration->registration_rejection_reason)
+                                <div class="alert alert-danger-subtle small mt-2 mb-0 py-2 rejection-reason-scroll app-scrollable" role="note">
+                                    <strong>Alasan penolakan:</strong> {{ $registration->registration_rejection_reason }}
+                                </div>
+                            @endif
                         </td>
                         <td>
                             <span class="badge {{ $paymentBadgeClass }}">
                                 {{ $paymentStatusText }}
                             </span>
+                            @if ($registration->payment_status === 'rejected' && $registration->payment_rejection_reason)
+                                <div class="alert alert-danger-subtle small mt-2 mb-0 py-2 rejection-reason-scroll app-scrollable" role="note">
+                                    <strong>Alasan penolakan:</strong> {{ $registration->payment_rejection_reason }}
+                                </div>
+                            @endif
                         </td>
                         <td class="fw-semibold">Rp {{ number_format((int) ($registration->schedule?->amount ?? 0), 0, ',', '.') }}</td>
                         <td>

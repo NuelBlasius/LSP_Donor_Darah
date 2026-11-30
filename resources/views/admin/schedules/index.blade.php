@@ -4,10 +4,28 @@
 @section('page-title', 'Jadwal Donor')
 
 @section('content')
+@php
+    $queue = request('queue');
+    $pageHeading = 'Jadwal Donor';
+    $pageDescription = 'Pilih jadwal untuk melihat pendaftar, memeriksa pembayaran, dan mengelola kegiatan donor.';
+    $resetParameters = [];
+
+    if ($queue === 'registrations') {
+        $pageHeading = 'Pendaftaran Menunggu';
+        $pageDescription = 'Jadwal yang memiliki pendaftaran menunggu verifikasi. Pilih jadwal untuk memeriksanya.';
+    } elseif ($queue === 'payments') {
+        $pageHeading = 'Pembayaran Menunggu';
+        $pageDescription = 'Jadwal yang memiliki bukti pembayaran menunggu verifikasi. Pilih jadwal untuk memeriksanya.';
+    }
+
+    if ($queue) {
+        $resetParameters['queue'] = $queue;
+    }
+@endphp
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
     <div>
-        <h1 class="h2 fw-bold mb-1">{{ request('queue') === 'registrations' ? 'Pendaftaran Menunggu' : (request('queue') === 'payments' ? 'Pembayaran Menunggu' : 'Jadwal Donor') }}</h1>
-        <p class="text-secondary mb-0">{{ request('queue') ? 'Jadwal yang memiliki ' . (request('queue') === 'registrations' ? 'pendaftaran' : 'bukti pembayaran') . ' menunggu verifikasi. Pilih jadwal untuk memeriksanya.' : 'Pilih jadwal untuk melihat pendaftar, memeriksa pembayaran, dan mengelola kegiatan donor.' }}</p>
+        <h1 class="h2 fw-bold mb-1">{{ $pageHeading }}</h1>
+        <p class="text-secondary mb-0">{{ $pageDescription }}</p>
     </div>
     <a href="{{ route('admin.schedules.create') }}" class="btn btn-danger btn-lg d-inline-flex align-items-center justify-content-center flex-shrink-0 px-4">Tambah Jadwal</a>
 </div>
@@ -27,7 +45,7 @@
         </div>
         <div class="col-md-2 d-flex gap-2">
             <button class="btn btn-danger flex-grow-1" type="submit">Cari</button>
-            <a class="btn btn-outline-secondary" href="{{ route('admin.schedules.index', request('queue') ? ['queue' => request('queue')] : []) }}">Reset</a>
+            <a class="btn btn-outline-secondary" href="{{ route('admin.schedules.index', $resetParameters) }}">Reset</a>
         </div>
     </div>
 </form>
@@ -42,12 +60,16 @@
                 @forelse ($schedules as $schedule)
                     @php
                         $scheduleIsFull = $schedule->registered_count >= $schedule->quota;
-                        $scheduleBadgeClass = $scheduleIsFull
-                            ? 'text-bg-danger'
-                            : ($schedule->status === 'open' ? 'text-bg-success' : 'text-bg-secondary');
-                        $scheduleStatusText = $scheduleIsFull
-                            ? 'Penuh'
-                            : ($schedule->status === 'open' ? 'Dibuka' : 'Ditutup');
+                        $scheduleBadgeClass = 'text-bg-secondary';
+                        $scheduleStatusText = 'Ditutup';
+
+                        if ($scheduleIsFull) {
+                            $scheduleBadgeClass = 'text-bg-danger';
+                            $scheduleStatusText = 'Penuh';
+                        } elseif ($schedule->status === 'open') {
+                            $scheduleBadgeClass = 'text-bg-success';
+                            $scheduleStatusText = 'Dibuka';
+                        }
                     @endphp
                     <tr class="table-row-link" data-row-href="{{ route('admin.schedules.show', $schedule) }}" tabindex="0" role="link" aria-label="Lihat detail jadwal {{ $schedule->title }}">
                         <td class="fw-semibold">{{ $schedule->title }}<div class="small text-danger fw-semibold">Lihat detail jadwal</div></td>

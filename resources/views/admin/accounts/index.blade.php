@@ -45,8 +45,16 @@
                     }
                     $nik = $user->nik ?? '-';
                     $phone = $user->nomor_telepon ?? '-';
-                    $maskedNik = $nik !== '-' ? str_repeat('•', max(0, strlen($nik) - 4)) . substr($nik, -4) : '-';
-                    $maskedPhone = $phone !== '-' ? str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3) : '-';
+                    $maskedNik = '-';
+                    $maskedPhone = '-';
+
+                    if ($nik !== '-') {
+                        $maskedNik = str_repeat('•', max(0, strlen($nik) - 4)) . substr($nik, -4);
+                    }
+
+                    if ($phone !== '-') {
+                        $maskedPhone = str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3);
+                    }
                     $modalId = 'accountDetail' . $user->id;
                 @endphp
                 <tr class="registration-row" tabindex="0" role="button" data-bs-toggle="modal" data-bs-target="#{{ $modalId }}">
@@ -70,8 +78,16 @@
     @php
         $nik = $user->nik ?? '-';
         $phone = $user->nomor_telepon ?? '-';
-        $maskedNik = $nik !== '-' ? str_repeat('•', max(0, strlen($nik) - 4)) . substr($nik, -4) : '-';
-        $maskedPhone = $phone !== '-' ? str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3) : '-';
+        $maskedNik = '-';
+        $maskedPhone = '-';
+
+        if ($nik !== '-') {
+            $maskedNik = str_repeat('•', max(0, strlen($nik) - 4)) . substr($nik, -4);
+        }
+
+        if ($phone !== '-') {
+            $maskedPhone = str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3);
+        }
         $modalId = 'accountDetail' . $user->id;
     @endphp
     <div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-labelledby="{{ $modalId }}Label" aria-hidden="true">
@@ -86,8 +102,42 @@
                         <div class="col-md-6">
                             <div class="detail-field"><div class="detail-label">Nama lengkap</div><div>{{ $user->name }}</div></div>
                             <div class="detail-field"><div class="detail-label">Email</div><div>{{ $user->email }}</div></div>
-                            <div class="detail-field"><div class="detail-label">NIK</div><div class="d-flex align-items-center gap-2"><span class="sensitive-value" data-full="{{ $nik }}" data-masked="{{ $maskedNik }}">{{ $maskedNik }}</span><button type="button" class="btn btn-sm btn-outline-secondary reveal-sensitive" aria-label="Tampilkan data" data-revealed="false">&#128065;</button></div></div>
-                            <div class="detail-field"><div class="detail-label">Nomor telepon</div><div class="d-flex align-items-center gap-2"><span class="sensitive-value" data-full="{{ $phone }}" data-masked="{{ $maskedPhone }}">{{ $maskedPhone }}</span><button type="button" class="btn btn-sm btn-outline-secondary reveal-sensitive" aria-label="Tampilkan data" data-revealed="false">&#128065;</button></div></div>
+                            <div class="detail-field">
+                                <div class="detail-label">NIK</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span
+                                        class="sensitive-value"
+                                        data-full="{{ $nik }}"
+                                        data-masked="{{ $maskedNik }}"
+                                    >{{ $maskedNik }}</span>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-secondary reveal-sensitive"
+                                        aria-label="Tampilkan NIK"
+                                        data-revealed="false"
+                                    >
+                                        &#128065;
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Nomor telepon</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span
+                                        class="sensitive-value"
+                                        data-full="{{ $phone }}"
+                                        data-masked="{{ $maskedPhone }}"
+                                    >{{ $maskedPhone }}</span>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-outline-secondary reveal-sensitive"
+                                        aria-label="Tampilkan nomor telepon"
+                                        data-revealed="false"
+                                    >
+                                        &#128065;
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <div class="detail-field"><div class="detail-label">Jenis kelamin</div><div>{{ $user->jenis_kelamin ?? '-' }}</div></div>

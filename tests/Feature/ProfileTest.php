@@ -16,9 +16,11 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->get('/profile');
+            ->get('/profil');
 
-        $response->assertOk();
+        $response
+            ->assertOk()
+            ->assertSee('Data Profil Pendonor');
     }
 
     public function test_profile_information_can_be_updated(): void
@@ -27,19 +29,27 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->patch('/profile', [
+            ->patch('/profil', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'nomor_telepon' => '081234567890',
+                'nik' => '1671010101011234',
+                'jenis_kelamin' => 'Laki-laki',
+                'golongan_darah' => 'O+',
+                'tanggal_lahir' => '2000-04-12',
+                'alamat' => 'Jl. Contoh No. 10, Palembang',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('profile.edit'));
 
         $user->refresh();
 
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
+        $this->assertSame('1671010101011234', $user->nik);
+        $this->assertSame('O+', $user->golongan_darah);
         $this->assertNull($user->email_verified_at);
     }
 
@@ -49,51 +59,51 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->patch('/profile', [
+            ->patch('/profil', [
                 'name' => 'Test User',
                 'email' => $user->email,
+                'nomor_telepon' => $user->nomor_telepon,
+                'nik' => '1671010101011234',
+                'jenis_kelamin' => 'Laki-laki',
+                'golongan_darah' => 'O+',
+                'tanggal_lahir' => '2000-04-12',
+                'alamat' => 'Jl. Contoh No. 10, Palembang',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('profile.edit'));
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
-    public function test_user_can_delete_their_account(): void
+    public function test_guest_is_redirected_to_login_when_opening_profile(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
-
-        $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->get('/profil')->assertRedirect(route('login'));
     }
 
-    public function test_correct_password_must_be_provided_to_delete_account(): void
+    public function test_profile_update_requires_all_donor_information(): void
     {
         $user = User::factory()->create();
 
         $response = $this
             ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
+            ->from('/profil')
+            ->patch('/profil', []);
 
         $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
+            ->assertSessionHasErrors([
+                'name',
+                'email',
+                'nomor_telepon',
+                'nik',
+                'jenis_kelamin',
+                'golongan_darah',
+                'tanggal_lahir',
+                'alamat',
+            ])
+            ->assertRedirect('/profil');
 
-        $this->assertNotNull($user->fresh());
+        $this->assertSame($user->name, $user->fresh()->name);
     }
 }

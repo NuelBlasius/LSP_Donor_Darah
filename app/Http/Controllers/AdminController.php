@@ -129,9 +129,11 @@ class AdminController extends Controller
             'account_status' => $data['account_status'],
         ]);
 
-        $message = $data['account_status'] === 'approved'
-            ? 'Akun pendonor berhasil disetujui.'
-            : 'Akun pendonor berhasil ditolak.';
+        if ($data['account_status'] === 'approved') {
+            $message = 'Akun pendonor berhasil disetujui.';
+        } else {
+            $message = 'Akun pendonor berhasil ditolak.';
+        }
 
         return back()->with('success', $message);
     }
