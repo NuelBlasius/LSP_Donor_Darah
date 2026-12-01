@@ -126,6 +126,9 @@ Route::prefix('admin')
         Route::get('/akun', [AdminController::class, 'accounts'])
             ->name('accounts.index');
 
+        Route::get('/akun/{user}/ktp', [AdminController::class, 'identityDocument'])
+            ->name('accounts.identity-document');
+
         Route::patch('/akun/{user}/status', [
             AdminController::class,
             'updateAccountStatus',
@@ -212,3 +215,5 @@ Route::prefix('admin')
                 'destroy' => 'announcements.destroy',
             ]);
     });
+
+require __DIR__.'/auth.php';

@@ -8,15 +8,25 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class DonorSchedule extends Model
 {
     protected $fillable = [
-        'title', 'location', 'schedule_date', 'start_time',
-        'end_time', 'quota', 'status', 'amount',
+        'title', 'location', 'address', 'schedule_date', 'start_time',
+        'end_time', 'quota', 'status', 'amount', 'registration_closes_at',
     ];
 
     protected function casts(): array
     {
         return [
             'schedule_date' => 'date',
+            'registration_closes_at' => 'datetime',
         ];
+    }
+
+    public function isRegistrationOpen(): bool
+    {
+        if ($this->registration_closes_at === null) {
+            return false;
+        }
+
+        return $this->registration_closes_at->isFuture();
     }
 
     public function getMapAddressAttribute(): string
@@ -45,6 +55,15 @@ class DonorSchedule extends Model
         }
 
         return 'Lihat lokasi di Google Maps';
+    }
+
+    public function getDisplayAddressAttribute(): string
+    {
+        if (filled($this->address)) {
+            return $this->address;
+        }
+
+        return $this->map_address;
     }
 
     public function getMapUrlAttribute(): ?string

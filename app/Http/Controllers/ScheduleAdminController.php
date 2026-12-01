@@ -7,7 +7,9 @@ use GuzzleHttp\TransferStats;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 class ScheduleAdminController extends Controller
 {
@@ -145,7 +147,10 @@ class ScheduleAdminController extends Controller
         $this->authorizeAdmin();
 
         DonorSchedule::create(
-            $this->validated($request)
+            array_merge(
+                $this->validated($request, true),
+                ['status' => 'open']
+            )
         );
 
         return redirect()
@@ -179,7 +184,10 @@ class ScheduleAdminController extends Controller
         $this->authorizeAdmin();
 
         $schedule->update(
-            $this->validated($request)
+            array_merge(
+                $this->validated($request, false),
+                ['status' => 'open']
+            )
         );
 
         return redirect()
@@ -208,7 +216,7 @@ class ScheduleAdminController extends Controller
     /**
      * Validasi dan normalisasi data jadwal.
      */
-    private function validated(Request $request): array
+    private function validated(Request $request, bool $isCreating): array
     {
         /*
          * Hilangkan karakter selain angka.
@@ -231,6 +239,15 @@ class ScheduleAdminController extends Controller
             'amount' => (int) $amount,
         ]);
 
+        $registrationClosesAtRules = [
+            'required',
+            'date_format:Y-m-d\\TH:i',
+        ];
+
+        if ($isCreating) {
+            $registrationClosesAtRules[] = 'after:now';
+        }
+
         $data = $request->validate([
             'title' => [
                 'required',
@@ -239,7 +256,7 @@ class ScheduleAdminController extends Controller
             ],
 
             'location' => [
-                'required',
+                'nullable',
                 'url',
                 'max:2048',
                 function ($attribute, $value, $fail) {
@@ -249,9 +266,15 @@ class ScheduleAdminController extends Controller
                 },
             ],
 
+            'address' => [
+                'required',
+                'string',
+                'max:500',
+            ],
+
             'schedule_date' => [
                 'required',
-                'date',
+                'date_format:Y-m-d',
                 'after_or_equal:today',
             ],
 
@@ -278,13 +301,29 @@ class ScheduleAdminController extends Controller
                 'min:0',
             ],
 
-            'status' => [
-                'required',
-                'in:open,closed',
-            ],
+            'registration_closes_at' => $registrationClosesAtRules,
         ]);
 
-        $data['location'] = $this->expandShortGoogleMapsUrl($data['location']);
+        if (filled($data['location'] ?? null)) {
+            $data['location'] = $this->expandShortGoogleMapsUrl($data['location']);
+        }
+
+        $registrationClosesAt = Carbon::createFromFormat(
+            'Y-m-d\\TH:i',
+            $data['registration_closes_at']
+        );
+        $scheduleStartsAt = Carbon::createFromFormat(
+            'Y-m-d H:i',
+            $data['schedule_date'].' '.$data['start_time']
+        );
+
+        if ($registrationClosesAt->greaterThanOrEqualTo($scheduleStartsAt)) {
+            throw ValidationException::withMessages([
+                'registration_closes_at' => 'Tanggal dan waktu penutupan harus sebelum tanggal dan jam mulai kegiatan.',
+            ]);
+        }
+
+        $data['registration_closes_at'] = $registrationClosesAt;
 
         return $data;
     }

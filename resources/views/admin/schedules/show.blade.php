@@ -12,7 +12,7 @@
     if ($scheduleIsFull) {
         $scheduleStatusText = 'Penuh';
         $scheduleBadgeClass = 'text-bg-danger';
-    } elseif ($schedule->status === 'open') {
+    } elseif ($schedule->isRegistrationOpen()) {
         $scheduleStatusText = 'Dibuka';
         $scheduleBadgeClass = 'text-bg-success';
     }
@@ -46,7 +46,7 @@
             <div class="col-md-6 col-xl-4"><div class="detail-field"><div class="detail-label">Tanggal dan waktu</div><div class="fw-semibold">{{ $schedule->schedule_date->format('d M Y') }} · {{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</div></div></div>
             <div class="col-md-6 col-xl-4">
                 <div class="detail-field">
-                    <div class="detail-label">Lokasi</div>
+                    <div class="detail-label">Alamat</div>
                     <div>
                         @if ($schedule->map_url)
                             <a
@@ -54,9 +54,9 @@
                                 href="{{ $schedule->map_url }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >{{ $schedule->map_address }}</a>
+                            >{{ $schedule->display_address }}</a>
                         @else
-                            {{ $schedule->map_address }}
+                            {{ $schedule->display_address }}
                         @endif
                     </div>
                 </div>
@@ -74,6 +74,14 @@
                     <div class="detail-label">Nominal pembayaran</div>
                     <div class="fw-bold text-danger">
                         Rp {{ number_format((int) $schedule->amount, 0, ',', '.') }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-4">
+                <div class="detail-field">
+                    <div class="detail-label">Pendaftaran ditutup</div>
+                    <div class="fw-semibold">
+                        {{ $schedule->registration_closes_at?->format('d M Y, H:i') ?? '-' }}
                     </div>
                 </div>
             </div>
@@ -125,12 +133,16 @@
             <tbody>
                 @forelse ($registrations as $registration)
                     @php
-                        $registrationStatusText = match ($registration->registration_status) { 'approved' => 'Disetujui', 'rejected' => 'Ditolak', default => 'Menunggu' };
-                        $registrationBadgeClass = match ($registration->registration_status) {
-                            'approved' => 'text-bg-success',
-                            'rejected' => 'text-bg-danger',
-                            default => 'text-bg-warning',
-                        };
+                        $registrationStatusText = 'Menunggu';
+                        $registrationBadgeClass = 'text-bg-warning';
+
+                        if ($registration->registration_status === 'approved') {
+                            $registrationStatusText = 'Disetujui';
+                            $registrationBadgeClass = 'text-bg-success';
+                        } elseif ($registration->registration_status === 'rejected') {
+                            $registrationStatusText = 'Ditolak';
+                            $registrationBadgeClass = 'text-bg-danger';
+                        }
                         $paymentStatusText = 'Belum dibayar';
                         $paymentBadgeClass = 'text-bg-secondary';
 

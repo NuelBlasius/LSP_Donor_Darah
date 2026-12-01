@@ -26,9 +26,9 @@
                     <p class="text-secondary mb-2">
                         <span aria-hidden="true">📍</span>
                         @if ($schedule->map_url)
-                            <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->map_address }}</a>
+                            <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->display_address }}</a>
                         @else
-                            {{ $schedule->map_address }}
+                            {{ $schedule->display_address }}
                         @endif
                     </p>
                     <p class="text-secondary mb-2">📅 {{ $schedule->schedule_date->format('d M Y') }}</p>

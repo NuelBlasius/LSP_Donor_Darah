@@ -17,15 +17,42 @@
                 <div class="card-header bg-white py-3"><h2 class="h5 fw-bold mb-0">Data Diri Pendonor</h2></div>
                 <div class="card-body p-4">
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label">Nama Lengkap</label><input class="form-control" value="{{ $user->name }}" readonly></div>
-                        <div class="col-md-6"><label class="form-label">NIK</label><input class="form-control" value="{{ $user->nik }}" readonly></div>
-                        <div class="col-md-6"><label class="form-label">Nomor Telepon</label><input class="form-control" value="{{ $user->nomor_telepon }}" readonly></div>
-                        <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="{{ $user->email }}" readonly></div>
-                        <div class="col-md-4"><label class="form-label">Jenis Kelamin</label><input class="form-control" value="{{ $user->jenis_kelamin }}" readonly></div>
-                        <div class="col-md-4"><label class="form-label">Golongan Darah</label><input class="form-control" value="{{ $user->golongan_darah }}" readonly></div>
-                        <div class="col-md-4"><label class="form-label">Tanggal Lahir</label><input class="form-control" value="{{ $user->tanggal_lahir->format('d-m-Y') }}" readonly></div>
-                        <div class="col-md-4"><label class="form-label">Usia</label><input class="form-control" value="{{ $user->tanggal_lahir->age }} tahun" readonly></div>
-                        <div class="col-md-8"><label class="form-label">Alamat</label><textarea class="form-control" rows="2" readonly>{{ $user->alamat }}</textarea></div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input class="form-control" value="{{ $user->name }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">NIK</label>
+                            <input class="form-control" value="{{ $user->nik }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nomor Telepon</label>
+                            <input class="form-control" value="{{ $user->nomor_telepon }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input class="form-control" value="{{ $user->email }}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Jenis Kelamin</label>
+                            <input class="form-control" value="{{ $user->jenis_kelamin }}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Golongan Darah</label>
+                            <input class="form-control" value="{{ $user->golongan_darah }}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tanggal Lahir</label>
+                            <input class="form-control" value="{{ $user->tanggal_lahir->format('d-m-Y') }}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Usia</label>
+                            <input class="form-control" value="{{ $user->tanggal_lahir->age }} tahun" readonly>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Alamat</label>
+                            <textarea class="form-control" rows="2" readonly>{{ $user->alamat }}</textarea>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -39,9 +66,9 @@
                     <p class="text-secondary mb-2">
                         <span aria-hidden="true">📍</span>
                         @if ($schedule->map_url)
-                            <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->map_address }}</a>
+                            <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->display_address }}</a>
                         @else
-                            {{ $schedule->map_address }}
+                            {{ $schedule->display_address }}
                         @endif
                     </p>
                     <p class="text-secondary mb-2">📅 {{ $schedule->schedule_date->format('d M Y') }}</p>

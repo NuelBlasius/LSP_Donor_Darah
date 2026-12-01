@@ -54,7 +54,15 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-                <tr><th>Nama Jadwal</th><th>Tanggal</th><th>Lokasi</th><th>Kuota</th><th>Nominal</th><th>Status</th></tr>
+                <tr>
+                    <th>Nama Jadwal</th>
+                    <th>Tanggal</th>
+                    <th>Alamat</th>
+                    <th>Kuota</th>
+                    <th>Nominal</th>
+                    <th>Pendaftaran ditutup</th>
+                    <th>Status pendaftaran</th>
+                </tr>
             </thead>
             <tbody>
                 @forelse ($schedules as $schedule)
@@ -66,7 +74,7 @@
                         if ($scheduleIsFull) {
                             $scheduleBadgeClass = 'text-bg-danger';
                             $scheduleStatusText = 'Penuh';
-                        } elseif ($schedule->status === 'open') {
+                        } elseif ($schedule->isRegistrationOpen()) {
                             $scheduleBadgeClass = 'text-bg-success';
                             $scheduleStatusText = 'Dibuka';
                         }
@@ -76,17 +84,20 @@
                         <td>{{ $schedule->schedule_date->format('d M Y') }}<div class="small text-secondary">{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }}</div></td>
                         <td>
                             @if ($schedule->map_url)
-                                <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->map_address }}</a>
+                                <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->display_address }}</a>
                             @else
-                                {{ $schedule->map_address }}
+                                {{ $schedule->display_address }}
                             @endif
                         </td>
                         <td class="fw-semibold">{{ $schedule->registered_count }}/{{ $schedule->quota }}</td>
                         <td>Rp {{ number_format((int) $schedule->amount, 0, ',', '.') }}</td>
+                        <td>
+                            {{ $schedule->registration_closes_at?->format('d M Y, H:i') ?? '-' }}
+                        </td>
                         <td><span class="badge {{ $scheduleBadgeClass }}">{{ $scheduleStatusText }}</span></td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-secondary py-4">Belum ada jadwal donor. Klik Tambah Jadwal untuk membuat jadwal.</td></tr>
+                    <tr><td colspan="7" class="text-center text-secondary py-4">Belum ada jadwal donor. Klik Tambah Jadwal untuk membuat jadwal.</td></tr>
                 @endforelse
             </tbody>
         </table>

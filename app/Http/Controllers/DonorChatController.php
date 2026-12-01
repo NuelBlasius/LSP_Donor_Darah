@@ -109,28 +109,22 @@ class DonorChatController extends Controller
                 'model' => config('services.gemini.model'),
             ]);
 
-            [$status, $message] = match ($providerStatus) {
-                400, 404 => [
-                    502,
-                    'Permintaan chatbot ditolak. Periksa nilai GEMINI_MODEL di .env dan pastikan memakai gemini-3.1-flash-lite.',
-                ],
-                401, 403 => [
-                    502,
-                    'Gemini menolak API key atau aksesnya. Periksa GEMINI_API_KEY dan aktifkan Gemini API di Google AI Studio.',
-                ],
-                429 => [
-                    429,
-                    'Kuota atau batas permintaan Gemini tercapai. Periksa kuota API di Google AI Studio lalu coba kembali.',
-                ],
-                503 => [
-                    503,
-                    'Gemini sedang tidak tersedia. Tunggu sebentar lalu kirim pertanyaan kembali.',
-                ],
-                default => [
-                    502,
-                    'Layanan Gemini sedang mengalami gangguan. Silakan coba kembali nanti.',
-                ],
-            };
+            if (in_array($providerStatus, [400, 404], true)) {
+                $status = 502;
+                $message = 'Permintaan chatbot ditolak. Periksa nilai GEMINI_MODEL di .env dan pastikan memakai gemini-3.1-flash-lite.';
+            } elseif (in_array($providerStatus, [401, 403], true)) {
+                $status = 502;
+                $message = 'Gemini menolak API key atau aksesnya. Periksa GEMINI_API_KEY dan aktifkan Gemini API di Google AI Studio.';
+            } elseif ($providerStatus === 429) {
+                $status = 429;
+                $message = 'Kuota atau batas permintaan Gemini tercapai. Periksa kuota API di Google AI Studio lalu coba kembali.';
+            } elseif ($providerStatus === 503) {
+                $status = 503;
+                $message = 'Gemini sedang tidak tersedia. Tunggu sebentar lalu kirim pertanyaan kembali.';
+            } else {
+                $status = 502;
+                $message = 'Layanan Gemini sedang mengalami gangguan. Silakan coba kembali nanti.';
+            }
 
             return response()->json([
                 'message' => $message,

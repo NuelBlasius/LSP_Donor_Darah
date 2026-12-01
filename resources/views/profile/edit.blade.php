@@ -27,6 +27,16 @@
                 </div>
             @endif
 
+            @if ($user->account_status === 'rejected')
+                <div class="alert alert-warning" role="alert">
+                    <strong>Verifikasi akun ditolak.</strong>
+                    <p class="mb-1">Perbaiki data yang diperlukan dan unggah KTP baru untuk mengirim ulang verifikasi.</p>
+                    @if ($user->account_rejection_reason)
+                        <div>Alasan admin: {{ $user->account_rejection_reason }}</div>
+                    @endif
+                </div>
+            @endif
+
             {{-- Pesan error --}}
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">
@@ -44,7 +54,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-body p-4">
 
-                    <form method="POST" action="{{ route('profile.update') }}">
+                    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')
 
@@ -251,6 +261,33 @@
                                 >{{ old('alamat', $user->alamat) }}</textarea>
 
                                 @error('alamat')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12">
+                                <label for="identity_document" class="form-label">
+                                    Foto atau PDF KTP
+                                </label>
+                                @if ($user->identity_document_path)
+                                    <p class="text-secondary small mb-2">
+                                        KTP sudah diunggah. Pilih file baru untuk menggantinya.
+                                    </p>
+                                @endif
+                                <input
+                                    type="file"
+                                    id="identity_document"
+                                    name="identity_document"
+                                    class="form-control @error('identity_document') is-invalid @enderror"
+                                    accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                    @required($user->account_status === 'rejected')
+                                >
+                                <div class="form-text">
+                                    Format JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.
+                                </div>
+                                @error('identity_document')
                                     <div class="invalid-feedback">
                                         {{ $message }}
                                     </div>

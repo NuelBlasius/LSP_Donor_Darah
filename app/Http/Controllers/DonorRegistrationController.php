@@ -112,8 +112,8 @@ class DonorRegistrationController extends Controller
         }
 
         if (
-            $schedule->status !== 'open' ||
-            $schedule->schedule_date->lt(today())
+            ! $schedule->isRegistrationOpen()
+            || $schedule->schedule_date->lt(today())
         ) {
             return redirect()
                 ->route('services')
@@ -158,7 +158,7 @@ class DonorRegistrationController extends Controller
                 );
         }
 
-        if ($schedule->status === 'open') {
+        if ($schedule->isRegistrationOpen()) {
             $scheduleStatusText = 'Jadwal dibuka';
         } else {
             $scheduleStatusText = 'Jadwal ditutup';
@@ -214,8 +214,8 @@ class DonorRegistrationController extends Controller
         );
 
         if (
-            $schedule->status !== 'open' ||
-            $schedule->schedule_date->lt(today())
+            ! $schedule->isRegistrationOpen()
+            || $schedule->schedule_date->lt(today())
         ) {
             return back()->with(
                 'error',

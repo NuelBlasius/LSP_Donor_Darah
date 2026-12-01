@@ -72,6 +72,12 @@ body {
     --bs-btn-hover-bg: #ad1825;
     --bs-btn-hover-border-color: #ad1825;
 }
+.password-toggle-button {
+    display: inline-flex;
+    min-width: 3rem;
+    align-items: center;
+    justify-content: center;
+}
 .text-danger, .link-danger {
     color: var(--donor-red) !important;
 }
@@ -928,6 +934,13 @@ html {
     width: 100%;
     cursor: zoom-in;
 }
+.identity-document-preview-trigger {
+    width: fit-content;
+}
+.identity-document-preview {
+    width: auto;
+    max-height: 160px;
+}
 .proof-lightbox {
     position: fixed;
     inset: 0;
@@ -945,6 +958,18 @@ html {
     max-width: none;
     height: auto;
     margin: 0 auto;
+}
+.proof-lightbox iframe {
+    display: block;
+    width: min(100%, 1100px);
+    height: calc(100vh - 6rem);
+    margin: 0 auto;
+    background: #fff;
+    border: 0;
+}
+.proof-lightbox img[hidden],
+.proof-lightbox iframe[hidden] {
+    display: none;
 }
 .proof-lightbox-close {
     position: fixed;
@@ -981,6 +1006,13 @@ html {
     border: 1px solid #e5e7eb;
     background: #f8fafc;
 }
+.payment-method-details {
+    text-align: center;
+}
+.payment-method-details .qris-demo-image {
+    display: block;
+    margin-inline: auto;
+}
 .sensitive-value {
     overflow-wrap: anywhere;
 }
@@ -1014,6 +1046,10 @@ html {
 .payment-summary {
     background: #fff6f7;
     border: 1px solid #f6dfe2;
+}
+.payment-page {
+    max-width: 1500px;
+    margin: 0 auto;
 }
 .qris-demo-image {
     width: min(220px, 100%);

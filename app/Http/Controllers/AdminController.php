@@ -8,6 +8,7 @@ use App\Models\DonorSchedule;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
@@ -46,7 +47,7 @@ class AdminController extends Controller
                 ->count(),
 
             'open_schedules' => DonorSchedule::query()
-                ->where('status', 'open')
+                ->where('registration_closes_at', '>', now())
                 ->whereDate('schedule_date', '>=', today())
                 ->count(),
 
@@ -118,15 +119,33 @@ class AdminController extends Controller
             'Akun pendonor tidak ditemukan.'
         );
 
-        $data = $request->validate([
+        $rules = [
             'account_status' => [
                 'required',
                 'in:approved,rejected',
             ],
-        ]);
+        ];
+
+        if ($request->input('account_status') === 'rejected') {
+            $rules['account_rejection_reason'] = [
+                'required',
+                'string',
+                'max:1000',
+            ];
+        } else {
+            $rules['account_rejection_reason'] = ['nullable', 'string', 'max:1000'];
+        }
+
+        $data = $request->validate($rules);
+
+        $rejectionReason = null;
+        if ($data['account_status'] === 'rejected') {
+            $rejectionReason = trim($data['account_rejection_reason']);
+        }
 
         $user->update([
             'account_status' => $data['account_status'],
+            'account_rejection_reason' => $rejectionReason,
         ]);
 
         if ($data['account_status'] === 'approved') {
@@ -136,5 +155,24 @@ class AdminController extends Controller
         }
 
         return back()->with('success', $message);
+    }
+
+    /**
+     * Tampilkan dokumen identitas yang hanya dapat diakses admin.
+     */
+    public function identityDocument(User $user)
+    {
+        $this->authorizeAdmin();
+
+        abort_unless(
+            $user->role === 'donor' && $user->identity_document_path !== null,
+            404,
+            'Dokumen KTP tidak ditemukan.'
+        );
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($user->identity_document_path), 404);
+
+        return $disk->response($user->identity_document_path);
     }
 }

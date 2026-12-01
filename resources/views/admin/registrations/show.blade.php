@@ -18,8 +18,16 @@
     if ($phone !== '-') {
         $maskedPhone = str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3);
     }
-    $registrationStatusText = match ($registration->registration_status) { 'approved' => 'Disetujui', 'rejected' => 'Ditolak', default => 'Menunggu verifikasi' };
-    $registrationBadgeClass = match ($registration->registration_status) { 'approved' => 'text-bg-success', 'rejected' => 'text-bg-danger', default => 'text-bg-warning' };
+    $registrationStatusText = 'Menunggu verifikasi';
+    $registrationBadgeClass = 'text-bg-warning';
+
+    if ($registration->registration_status === 'approved') {
+        $registrationStatusText = 'Disetujui';
+        $registrationBadgeClass = 'text-bg-success';
+    } elseif ($registration->registration_status === 'rejected') {
+        $registrationStatusText = 'Ditolak';
+        $registrationBadgeClass = 'text-bg-danger';
+    }
     $paymentStatusText = 'Belum dibayar';
     $paymentBadgeClass = 'text-bg-secondary';
 
@@ -94,7 +102,9 @@
                     <div class="col-sm-6">
                         <div class="detail-field">
                             <div class="detail-label">Tanggal mendaftar</div>
-                            <div>{{ $registration->created_at?->format('d M Y, H:i') ?? '-' }}</div>
+                            <div>
+                                {{ $registration->created_at?->format('d M Y, H:i') ?? '-' }}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -118,7 +128,18 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12"><div class="detail-field"><div class="detail-label">Lokasi</div><div>@if ($schedule->map_url)<a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->map_address }}</a>@else{{ $schedule->map_address }}@endif</div></div></div>
+                    <div class="col-12">
+                        <div class="detail-field">
+                            <div class="detail-label">Alamat</div>
+                            <div>
+                                @if ($schedule->map_url)
+                                    <a class="map-location" href="{{ $schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $schedule->display_address }}</a>
+                                @else
+                                    {{ $schedule->display_address }}
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -166,7 +187,6 @@
                             alt="Bukti pembayaran dari {{ $person?->name ?? 'pendonor' }}"
                         >
                     </button>
-                    <p class="small text-secondary mt-2 mb-0">Pilih gambar untuk melihat ukuran penuhnya.</p>
                 @else
                     <div class="border rounded-3 p-4 text-secondary text-center bg-light">Pendonor belum mengunggah bukti pembayaran.</div>
                 @endif

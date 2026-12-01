@@ -26,6 +26,12 @@ class AuthController extends Controller
             'golongan_darah' => ['required', 'in:A+,A-,B+,B-,AB+,AB-,O+,O-'],
             'tanggal_lahir' => ['required', 'date', 'before:today'],
             'alamat' => ['required', 'string', 'max:1000'],
+            'identity_document' => [
+                'required',
+                'file',
+                'mimes:jpg,jpeg,png,webp,pdf',
+                'max:5120',
+            ],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'min:8', 'confirmed'],
         ]);
@@ -42,6 +48,10 @@ class AuthController extends Controller
         $user->password = Hash::make($data['password']);
         $user->role = 'donor';
         $user->account_status = 'pending';
+        $user->identity_document_path = $data['identity_document']->store(
+            'identity-documents',
+            'local'
+        );
         $user->save();
 
         Auth::login($user);

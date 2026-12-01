@@ -72,9 +72,9 @@
                             {{ $registration->schedule?->title ?? 'Jadwal dihapus' }}
                             <div class="small text-secondary">
                                 @if ($registration->schedule?->map_url)
-                                    <a class="map-location" href="{{ $registration->schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $registration->schedule->map_address }}</a>
+                                    <a class="map-location" href="{{ $registration->schedule->map_url }}" target="_blank" rel="noopener noreferrer">{{ $registration->schedule->display_address }}</a>
                                 @else
-                                    {{ $registration->schedule?->map_address ?? '-' }}
+                                    {{ $registration->schedule?->display_address ?? '-' }}
                                 @endif
                             </div>
                         </td>

@@ -8,6 +8,17 @@
     <p class="text-secondary mb-0">Pilih baris pendonor untuk memeriksa profil sebelum menyetujui akun.</p>
 </div>
 
+@if ($errors->any())
+    <div class="alert alert-danger" role="alert">
+        <strong>Akun belum diperbarui.</strong>
+        <ul class="mb-0 mt-2">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <form method="GET" action="{{ route('admin.accounts.index') }}" class="card border-0 shadow-sm p-3 mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-md-6">
@@ -60,7 +71,9 @@
                 <tr class="registration-row" tabindex="0" role="button" data-bs-toggle="modal" data-bs-target="#{{ $modalId }}">
                     <td class="fw-semibold">{{ $user->name }}</td>
                     <td>{{ $user->email }}</td>
-                    <td>{{ $user->created_at?->format('d M Y, H:i') ?? '-' }}</td>
+                    <td>
+                        {{ $user->created_at?->format('d M Y, H:i') ?? '-' }}
+                    </td>
                     <td><span class="badge {{ $accountBadgeClass }}">{{ $accountStatusText }}</span></td>
                 </tr>
             @empty
@@ -88,6 +101,15 @@
         if ($phone !== '-') {
             $maskedPhone = str_repeat('•', max(0, strlen($phone) - 3)) . substr($phone, -3);
         }
+        $identityDocumentExtension = strtolower(
+            pathinfo($user->identity_document_path ?? '', PATHINFO_EXTENSION)
+        );
+        $identityDocumentUrl = '/admin/akun/'.$user->id.'/ktp';
+        $identityDocumentIsImage = in_array(
+            $identityDocumentExtension,
+            ['jpg', 'jpeg', 'png', 'webp'],
+            true
+        );
         $modalId = 'accountDetail' . $user->id;
     @endphp
     <div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-labelledby="{{ $modalId }}Label" aria-hidden="true">
@@ -140,28 +162,141 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="detail-field"><div class="detail-label">Jenis kelamin</div><div>{{ $user->jenis_kelamin ?? '-' }}</div></div>
-                            <div class="detail-field"><div class="detail-label">Golongan darah</div><div>{{ $user->golongan_darah ?? '-' }}</div></div>
-                            <div class="detail-field"><div class="detail-label">Tanggal lahir</div><div>{{ $user->tanggal_lahir?->format('d M Y') ?? '-' }}</div></div>
-                            <div class="detail-field"><div class="detail-label">Alamat</div><div>{{ $user->alamat ?? '-' }}</div></div>
-                            <div class="detail-field"><div class="detail-label">Dibuat pada</div><div>{{ $user->created_at?->format('d M Y, H:i:s') ?? '-' }}</div></div>
+                            <div class="detail-field">
+                                <div class="detail-label">Jenis kelamin</div>
+                                <div>{{ $user->jenis_kelamin ?? '-' }}</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Golongan darah</div>
+                                <div>{{ $user->golongan_darah ?? '-' }}</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Tanggal lahir</div>
+                                <div>{{ $user->tanggal_lahir?->format('d M Y') ?? '-' }}</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Alamat</div>
+                                <div>{{ $user->alamat ?? '-' }}</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Dibuat pada</div>
+                                <div>{{ $user->created_at?->format('d M Y, H:i:s') ?? '-' }}</div>
+                            </div>
+                            <div class="detail-field">
+                                <div class="detail-label">Dokumen KTP</div>
+                                @if ($user->identity_document_path)
+                                    @if ($identityDocumentIsImage)
+                                        <button
+                                            type="button"
+                                            class="proof-preview-trigger identity-document-preview-trigger border-0 p-0 bg-transparent"
+                                            data-proof-src="{{ $identityDocumentUrl }}"
+                                            aria-label="Perbesar preview KTP {{ $user->name }}"
+                                        >
+                                            <img
+                                                class="proof-preview identity-document-preview rounded-3"
+                                                data-identity-document-src="{{ $identityDocumentUrl }}"
+                                                alt="Preview KTP {{ $user->name }}"
+                                            >
+                                        </button>
+                                        <div class="small text-secondary mt-1">
+                                            Tekan gambar untuk memperbesar.
+                                        </div>
+                                        <div
+                                            class="small text-danger mt-1"
+                                            data-identity-document-unavailable
+                                            hidden
+                                        >
+                                            File KTP tidak ditemukan. Minta pendonor mengunggah ulang.
+                                        </div>
+                                    @else
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-primary proof-preview-trigger identity-document-preview-trigger"
+                                            data-proof-src="{{ $identityDocumentUrl }}"
+                                            data-proof-type="pdf"
+                                            aria-label="Buka preview PDF KTP {{ $user->name }}"
+                                        >
+                                            Buka preview PDF KTP
+                                        </button>
+                                    @endif
+                                @else
+                                    <div class="text-secondary">Belum diunggah</div>
+                                @endif
+                            </div>
+                            @if ($user->account_rejection_reason)
+                                <div class="detail-field">
+                                    <div class="detail-label">Alasan penolakan sebelumnya</div>
+                                    <div>{{ $user->account_rejection_reason }}</div>
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer justify-content-between align-items-start">
                     <form method="POST" action="{{ route('admin.accounts.status', $user) }}">
-                        @csrf @method('PATCH')
+                        @csrf
+                        @method('PATCH')
                         <input type="hidden" name="account_status" value="approved">
                         <button class="btn btn-success" type="submit">Setujui akun</button>
                     </form>
-                    <form method="POST" action="{{ route('admin.accounts.status', $user) }}">
-                        @csrf @method('PATCH')
+                    <form
+                        method="POST"
+                        action="{{ route('admin.accounts.status', $user) }}"
+                        class="d-flex flex-grow-1 flex-column align-items-end gap-2"
+                    >
+                        @csrf
+                        @method('PATCH')
                         <input type="hidden" name="account_status" value="rejected">
-                        <button class="btn btn-outline-danger" type="submit">Tolak akun</button>
+                        <div class="w-100">
+                            <label for="rejection_reason_{{ $user->id }}" class="form-label">
+                                Alasan penolakan
+                            </label>
+                            <textarea
+                                id="rejection_reason_{{ $user->id }}"
+                                name="account_rejection_reason"
+                                class="form-control"
+                                rows="2"
+                                maxlength="1000"
+                                placeholder="Jelaskan data yang perlu diperbaiki"
+                                required
+                            >{{ $user->account_rejection_reason }}</textarea>
+                        </div>
+                        <button class="btn btn-outline-danger" type="submit">
+                            Tolak akun
+                        </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 @endforeach
+
+<div
+    class="proof-lightbox"
+    id="proofLightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Preview dokumen"
+    hidden
+>
+    <button
+        type="button"
+        class="btn btn-light proof-lightbox-close"
+        data-proof-close
+        aria-label="Tutup preview"
+    >
+        Tutup <span aria-hidden="true">&times;</span>
+    </button>
+    <img
+        src=""
+        alt="Preview dokumen ukuran penuh"
+        id="proofLightboxImage"
+    >
+    <iframe
+        src=""
+        id="proofLightboxDocument"
+        title="Preview dokumen PDF"
+        hidden
+    ></iframe>
+</div>
 @endsection

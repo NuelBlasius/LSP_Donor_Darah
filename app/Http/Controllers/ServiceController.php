@@ -18,7 +18,7 @@ class ServiceController extends Controller
                 'registrations as reserved_count' => fn ($query) => $query
                     ->whereIn('registration_status', ['pending', 'approved']),
             ])
-            ->where('status', 'open')
+            ->where('registration_closes_at', '>', now())
             ->whereDate('schedule_date', '>=', today())
             ->orderBy('schedule_date')
             ->get();

@@ -137,6 +137,121 @@ function renderChatMarkdown(markdown) {
  * Jalankan setelah halaman selesai dimuat.
  */
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-identity-document-src]').forEach(async (image) => {
+        const source = image.dataset.identityDocumentSrc;
+
+        try {
+            const response = await fetch(source, {
+                credentials: 'same-origin',
+                headers: {
+                    Accept: 'image/*',
+                },
+            });
+            const contentType = response.headers.get('content-type') ?? '';
+
+            if (!response.ok || !contentType.startsWith('image/')) {
+                console.error('Gagal memuat preview KTP.', {
+                    url: source,
+                    status: response.status,
+                    statusText: response.statusText,
+                    contentType,
+                    redirected: response.redirected,
+                    responseUrl: response.url,
+                });
+
+                image.closest('.proof-preview-trigger').hidden = true;
+                image.closest('.detail-field').querySelector(
+                    '[data-identity-document-unavailable]'
+                ).hidden = false;
+
+                return;
+            }
+
+            const imageUrl = URL.createObjectURL(await response.blob());
+            image.src = imageUrl;
+            image.closest('.proof-preview-trigger').dataset.proofSrc = imageUrl;
+        } catch (error) {
+            console.error('Request preview KTP gagal.', {
+                url: source,
+                error,
+            });
+
+            image.closest('.proof-preview-trigger').hidden = true;
+            image.closest('.detail-field').querySelector(
+                '[data-identity-document-unavailable]'
+            ).hidden = false;
+        }
+    });
+
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const passwordId = button.getAttribute('aria-controls');
+        const passwordInput = document.getElementById(passwordId);
+        const showIcon = button.querySelector('[data-password-icon="show"]');
+        const hideIcon = button.querySelector('[data-password-icon="hide"]');
+
+        if (!passwordInput || !showIcon || !hideIcon) {
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                showIcon.classList.add('d-none');
+                hideIcon.classList.remove('d-none');
+                button.setAttribute('aria-label', 'Sembunyikan kata sandi');
+                button.setAttribute('aria-pressed', 'true');
+            } else {
+                passwordInput.type = 'password';
+                showIcon.classList.remove('d-none');
+                hideIcon.classList.add('d-none');
+                button.setAttribute('aria-label', 'Tampilkan kata sandi');
+                button.setAttribute('aria-pressed', 'false');
+            }
+        });
+    });
+
+    const scheduleForm = document.querySelector('[data-schedule-form]');
+
+    if (scheduleForm) {
+        const startTimeInput = scheduleForm.querySelector('[name="start_time"]');
+        const endTimeInput = scheduleForm.querySelector('[name="end_time"]');
+        const endTimeWarning = scheduleForm.querySelector('[data-end-time-warning]');
+        let endTimeWarningTimeout = null;
+
+        function showEndTimeWarning() {
+            if (!endTimeWarning) {
+                return;
+            }
+
+            endTimeWarning.classList.remove('d-none');
+            window.clearTimeout(endTimeWarningTimeout);
+            endTimeWarningTimeout = window.setTimeout(() => {
+                endTimeWarning.classList.add('d-none');
+            }, 5000);
+        }
+
+        function resetInvalidEndTime() {
+            if (!startTimeInput || !endTimeInput) {
+                return;
+            }
+
+            if (!startTimeInput.value || !endTimeInput.value) {
+                return;
+            }
+
+            if (endTimeInput.value > startTimeInput.value) {
+                return;
+            }
+
+            endTimeInput.value = '';
+            showEndTimeWarning();
+        }
+
+        startTimeInput?.addEventListener('change', resetInvalidEndTime);
+        endTimeInput?.addEventListener('change', resetInvalidEndTime);
+        resetInvalidEndTime();
+    }
+
     document.querySelectorAll('[data-row-href]').forEach((row) => {
         row.addEventListener('click', (event) => {
             if (!(event.target instanceof Element)) {
@@ -160,15 +275,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const proofLightbox = document.getElementById('proofLightbox');
     const proofLightboxImage = document.getElementById('proofLightboxImage');
+    const proofLightboxDocument = document.getElementById('proofLightboxDocument');
     let activeProofTrigger = null;
 
     function closeProofLightbox() {
-        if (!proofLightbox || !proofLightboxImage) {
+        if (!proofLightbox || (!proofLightboxImage && !proofLightboxDocument)) {
             return;
         }
 
         proofLightbox.hidden = true;
-        proofLightboxImage.removeAttribute('src');
+        if (proofLightboxImage) {
+            proofLightboxImage.removeAttribute('src');
+            proofLightboxImage.hidden = false;
+        }
+
+        if (proofLightboxDocument) {
+            proofLightboxDocument.removeAttribute('src');
+            proofLightboxDocument.hidden = true;
+        }
+
         activeProofTrigger?.focus();
         activeProofTrigger = null;
     }
@@ -180,9 +305,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const previewTrigger = event.target.closest('.proof-preview-trigger');
 
-        if (previewTrigger && proofLightbox && proofLightboxImage) {
+        if (
+            previewTrigger &&
+            proofLightbox &&
+            (proofLightboxImage || proofLightboxDocument)
+        ) {
             activeProofTrigger = previewTrigger;
-            proofLightboxImage.src = previewTrigger.dataset.proofSrc;
+
+            if (previewTrigger.dataset.proofType === 'pdf' && proofLightboxDocument) {
+                if (proofLightboxImage) {
+                    proofLightboxImage.hidden = true;
+                }
+                proofLightboxDocument.src = previewTrigger.dataset.proofSrc;
+                proofLightboxDocument.hidden = false;
+            } else if (proofLightboxImage) {
+                if (proofLightboxDocument) {
+                    proofLightboxDocument.removeAttribute('src');
+                    proofLightboxDocument.hidden = true;
+                }
+                proofLightboxImage.src = previewTrigger.dataset.proofSrc;
+                proofLightboxImage.hidden = false;
+            }
+
             proofLightbox.hidden = false;
             proofLightbox.querySelector('[data-proof-close]')?.focus();
 
@@ -361,7 +505,11 @@ document.addEventListener('DOMContentLoaded', () => {
         function syncAmount() {
             const digits = input.value.replace(/\D/g, '');
 
-            input.value = formatRupiahDigits(digits);
+            if (digits) {
+                input.value = formatRupiahDigits(digits);
+            } else {
+                input.value = '';
+            }
 
             if (hiddenInput) {
                 hiddenInput.value = digits || '0';
@@ -519,12 +667,12 @@ document.addEventListener('DOMContentLoaded', () => {
     |--------------------------------------------------------------------------
     */
 
-    const countdown = document.querySelector(
+    const countdowns = document.querySelectorAll(
         '.payment-countdown'
     );
 
-    if (countdown) {
-        const expiry = Number(countdown.dataset.expiry);
+    if (countdowns.length > 0) {
+        const expiry = Number(countdowns[0].dataset.expiry);
 
         const submitButton = document.querySelector(
             '#paymentUploadForm button[type="submit"]'
@@ -544,11 +692,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 remaining % 60
             ).padStart(2, '0');
 
-            countdown.textContent = `${minutes}:${seconds}`;
+            countdowns.forEach((countdown) => {
+                countdown.textContent = `${minutes}:${seconds}`;
+            });
 
             if (remaining <= 0) {
-                countdown.classList.add('text-danger');
-                countdown.textContent = 'Kedaluwarsa';
+                countdowns.forEach((countdown) => {
+                    countdown.classList.add('text-danger');
+                    countdown.textContent = 'Kedaluwarsa';
+                });
 
                 if (submitButton) {
                     submitButton.disabled = true;
