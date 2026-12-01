@@ -173,6 +173,10 @@ class AdminController extends Controller
         $disk = Storage::disk('local');
         abort_unless($disk->exists($user->identity_document_path), 404);
 
-        return $disk->response($user->identity_document_path);
+        return $disk->response(
+            $user->identity_document_path,
+            basename($user->identity_document_path),
+            ['X-Content-Type-Options' => 'nosniff']
+        );
     }
 }

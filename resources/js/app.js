@@ -137,50 +137,20 @@ function renderChatMarkdown(markdown) {
  * Jalankan setelah halaman selesai dimuat.
  */
 document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-identity-document-src]').forEach(async (image) => {
-        const source = image.dataset.identityDocumentSrc;
-
-        try {
-            const response = await fetch(source, {
-                credentials: 'same-origin',
-                headers: {
-                    Accept: 'image/*',
-                },
-            });
-            const contentType = response.headers.get('content-type') ?? '';
-
-            if (!response.ok || !contentType.startsWith('image/')) {
-                console.error('Gagal memuat preview KTP.', {
-                    url: source,
-                    status: response.status,
-                    statusText: response.statusText,
-                    contentType,
-                    redirected: response.redirected,
-                    responseUrl: response.url,
-                });
-
-                image.closest('.proof-preview-trigger').hidden = true;
-                image.closest('.detail-field').querySelector(
-                    '[data-identity-document-unavailable]'
-                ).hidden = false;
-
-                return;
-            }
-
-            const imageUrl = URL.createObjectURL(await response.blob());
-            image.src = imageUrl;
-            image.closest('.proof-preview-trigger').dataset.proofSrc = imageUrl;
-        } catch (error) {
-            console.error('Request preview KTP gagal.', {
-                url: source,
-                error,
+    document.querySelectorAll('[data-identity-document-preview]').forEach((image) => {
+        image.addEventListener('error', () => {
+            console.error('Gagal memuat gambar KTP.', {
+                url: image.currentSrc || image.src,
+                alt: image.alt,
+                complete: image.complete,
+                naturalWidth: image.naturalWidth,
             });
 
             image.closest('.proof-preview-trigger').hidden = true;
             image.closest('.detail-field').querySelector(
                 '[data-identity-document-unavailable]'
             ).hidden = false;
-        }
+        });
     });
 
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {

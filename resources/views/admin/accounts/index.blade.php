@@ -194,8 +194,9 @@
                                         >
                                             <img
                                                 class="proof-preview identity-document-preview rounded-3"
-                                                data-identity-document-src="{{ $identityDocumentUrl }}"
+                                                src="{{ $identityDocumentUrl }}"
                                                 alt="Preview KTP {{ $user->name }}"
+                                                data-identity-document-preview
                                             >
                                         </button>
                                         <div class="small text-secondary mt-1">

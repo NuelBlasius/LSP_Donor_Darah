@@ -4,15 +4,34 @@ Aplikasi web untuk mengelola pendaftaran donor darah, jadwal donor, pembayaran p
 
 ## Fitur
 
-- Registrasi dan login pendonor, pemulihan kata sandi, dan profil pendonor.
-- Unggah KTP pada saat registrasi dalam format JPG, JPEG, PNG, WEBP, atau PDF dengan ukuran maksimal 5 MB.
-- Dokumen KTP tersimpan di disk privat dan hanya dapat dibuka oleh admin.
-- Admin dapat menyetujui akun atau menolaknya dengan alasan wajib.
-- Pendonor yang ditolak dapat memperbaiki profil dan mengunggah KTP baru dari halaman Profil untuk mengirim ulang verifikasi.
-- Admin dapat mengelola jadwal, alamat lokasi, kuota, biaya, dan batas waktu pendaftaran.
-- Pendonor dapat mendaftar jadwal, mengunggah bukti pembayaran, dan melihat riwayat pendaftaran.
-- Pembayaran Virtual Account dan QRIS tersedia sebagai simulasi aplikasi.
-- Pengumuman, notifikasi, dan pusat bantuan donor.
+- Akun pendonor: registrasi, login, pemulihan kata sandi, dan pengelolaan profil.
+- Verifikasi identitas dengan unggahan KTP JPG, JPEG, PNG, WEBP, atau PDF maksimal 5 MB. Dokumen disimpan secara privat dan hanya dapat dilihat admin.
+- Verifikasi akun oleh admin. Penolakan wajib disertai alasan; pendonor dapat memperbaiki profil dan mengirim KTP baru.
+- Jadwal donor dengan alamat, tautan Google Maps opsional, tanggal, jam, kuota, biaya, dan batas waktu pendaftaran.
+- Pendaftaran donor, status pendaftaran, riwayat, notifikasi, dan pengumuman.
+- Pembayaran simulasi Virtual Account atau QRIS, unggah bukti pembayaran JPG, PNG, atau WEBP maksimal 2 MB, serta verifikasi pembayaran oleh admin.
+- Pusat bantuan untuk pertanyaan umum seputar persiapan, proses, dan perawatan setelah donor.
+- Panel admin untuk mengelola jadwal dan pengumuman serta memverifikasi akun, pendaftaran, dan pembayaran.
+
+## Cara Menggunakan Website
+
+### Pendonor
+
+1. Buka halaman **Layanan & Jadwal Donor** untuk melihat jadwal yang tersedia, alamat, tanggal, jam, kuota, biaya, dan waktu penutupan pendaftaran. Alamat membuka Google Maps jika admin memasukkan tautannya.
+2. Buat akun melalui menu **Daftar**. Lengkapi data diri dan unggah KTP. Setelah registrasi, masuk menggunakan email dan kata sandi.
+3. Tunggu verifikasi akun dari admin. Jika akun ditolak, buka **Profil**, baca alasan penolakan, perbaiki data, lalu unggah KTP baru untuk mengirim ulang verifikasi.
+4. Setelah akun disetujui, pilih jadwal yang masih dibuka dan tekan **Daftar Jadwal Ini**. Periksa data diri dan jadwal sebelum mengirim pendaftaran.
+5. Pantau status pendaftaran melalui **Dashboard** atau **Riwayat Pendaftaran**. Pembayaran tersedia setelah admin menyetujui pendaftaran.
+6. Pada halaman pembayaran, pilih Virtual Account atau QRIS. Gunakan tombol salin untuk nomor Virtual Account atau tombol unduh untuk gambar QRIS. Unggah bukti pembayaran sesuai format dan batas ukuran yang tertera, lalu kirim untuk diverifikasi admin. Metode dan kode pembayaran pada aplikasi ini merupakan simulasi.
+7. Periksa status pembayaran dan alasan penolakan, jika ada, pada riwayat pendaftaran. Gunakan menu **Bantuan Donor** untuk membaca informasi umum atau bertanya kepada asisten donor.
+
+### Admin
+
+1. Masuk menggunakan akun admin, lalu gunakan dashboard untuk melihat ringkasan akun, pendaftaran, dan pembayaran yang menunggu.
+2. Buka **Verifikasi Akun** untuk memeriksa data pendonor dan melihat KTP. Setujui akun atau isi alasan penolakan sebelum menolaknya.
+3. Buka **Jadwal Donor** untuk menambah, mengubah, atau menghapus jadwal. Admin dapat mengatur alamat, tautan Google Maps, tanggal dan jam kegiatan, kuota, biaya, serta tanggal dan waktu penutupan pendaftaran. Batas penutupan dapat diedit untuk memperpanjang pendaftaran, termasuk setelah batas sebelumnya terlewati.
+4. Pilih jadwal untuk melihat pendaftar. Buka detail pendaftaran untuk memeriksa data dan bukti pembayaran, lalu perbarui status pendaftaran atau pembayaran. Jika menolak, berikan alasan agar pendonor mengetahui hal yang perlu diperbaiki.
+5. Buka **Pengumuman** untuk membuat, mengubah, atau menghapus informasi yang ditampilkan pada dashboard pendonor.
 
 ## Teknologi
 
@@ -107,27 +126,6 @@ File KTP disimpan pada disk `local` Laravel di direktori privat, tidak dipublika
 - [ChatGPT — percakapan bantuan 2](https://chatgpt.com/share/6b0e9bf3-131c-83ec-92d5-452eeb71af61)
 - [Codex AI Agent — percakapan 1](https://chatgpt.com/s/cx_6b0ea2ab90388191b73412a5dfb1ec68)
 - [Codex AI Agent — percakapan 2](https://chatgpt.com/s/cx_6b0ea2bc45ac819196d3844d5f59ca7d)
-
-## Pemeriksaan terhadap dokumen soal
-
-Dokumen `Unpass-SOAL-DIT-Manuele Jocelyn Blasius-Case 16-Pendaftaran Donor Darah.pdf` berisi brief uji kompetensi Web Developer FR.IA.04A. Ringkasan perbandingan ruang lingkup aplikasi dengan brief:
-
-| Ketentuan pada brief | Kondisi di proyek |
-| --- | --- |
-| Framework PHP | Terpenuhi: Laravel 13. |
-| Database MySQL, minimal tiga tabel | Terpenuhi: konfigurasi database mendukung MySQL dan skema aplikasi memiliki tabel pengguna, jadwal donor, pendaftaran, pengumuman, notifikasi, dan tabel terkait lainnya. |
-| Framework CSS dan library eksternal | Terpenuhi: Bootstrap 5 digunakan untuk tampilan dan dependency Composer/npm tercatat di manifest proyek. |
-| Autentikasi dan otorisasi | Terpenuhi: login dan registrasi pendonor, halaman admin yang dibatasi berdasarkan peran, serta verifikasi akun. |
-| Operasi CRUD | Terpenuhi: admin dapat mengelola jadwal dan pengumuman; alur pendaftaran dan pembayaran juga tersedia. |
-| Peringatan saat aplikasi bermasalah | Sebagian: halaman menampilkan pesan validasi dan status operasi. Brief tidak menjelaskan sistem pemantauan atau alert operasional khusus. |
-| Unsur multimedia | Terpenuhi untuk gambar dan ilustrasi pada halaman aplikasi. Tidak ditemukan file audio atau video di folder aset publik. |
-| Version control/GitHub | Remote GitHub `origin` terkonfigurasi. |
-| README berisi instalasi, spesifikasi, dan dependency | Terpenuhi oleh dokumen ini. |
-| Use case donor dan admin | Sebagian besar terpenuhi: akun, login, jadwal, status pendaftaran, pembayaran, pengumuman, verifikasi akun/pendaftaran/pembayaran, dan pengelolaan pengumuman tersedia. |
-
-Brief juga mencantumkan kompetensi seperti pemantauan resource, debugging, UAT, analisis skalabilitas, pemrograman paralel dan real-time, serta manajemen proyek. Itu merupakan cakupan kompetensi yang perlu dijelaskan dan dibuktikan saat asesmen; tidak semuanya harus menjadi fitur aplikasi. Proyek ini memiliki automated test, dan pada pemeriksaan ini seluruh 44 tes lulus. Demonstrasi langsung, tanya-jawab asesor, serta bukti pemantauan resource dan proses manajemen proyek tetap perlu disiapkan terpisah.
-
-**Kesimpulan:** fitur inti dan persyaratan teknis aplikasi pada brief sudah sebagian besar sesuai. Belum dapat dinyatakan memenuhi seluruh asesmen hanya dari kode: bukti demonstrasi/UAT dan kompetensi operasional yang tercantum di brief tetap perlu disiapkan. Pemeriksaan ini menggunakan brief yang dilampirkan; teks PDF tersebut bukan instruksi tambahan untuk mengubah ruang lingkup aplikasi.
 
 ## Keamanan repository
 
