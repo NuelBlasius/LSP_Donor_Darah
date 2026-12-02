@@ -1,132 +1,229 @@
-# DonorDarah
+# 🎓 DonorDarah
 
-Aplikasi web untuk mengelola pendaftaran donor darah, jadwal donor, pembayaran pendaftaran, dan verifikasi akun pendonor.
+DonorDarah merupakan Sistem Informasi Pendaftaran Donor Darah berbasis web yang dibangun menggunakan **Laravel 13**. Sistem ini membantu masyarakat melihat jadwal donor, mendaftar secara online, mengunggah bukti pembayaran simulasi, serta memantau status pendaftaran. Admin dapat mengelola jadwal dan pengumuman serta memverifikasi akun, pendaftaran, dan pembayaran pendonor.
 
-## Fitur
+---
 
-- Akun pendonor: registrasi, login, pemulihan kata sandi, dan pengelolaan profil.
-- Verifikasi identitas dengan unggahan KTP JPG, JPEG, PNG, WEBP, atau PDF maksimal 5 MB. Dokumen disimpan secara privat dan hanya dapat dilihat admin.
-- Verifikasi akun oleh admin. Penolakan wajib disertai alasan; pendonor dapat memperbaiki profil dan mengirim KTP baru.
-- Jadwal donor dengan alamat, tautan Google Maps opsional, tanggal, jam, kuota, biaya, dan batas waktu pendaftaran.
-- Pendaftaran donor, status pendaftaran, riwayat, notifikasi, dan pengumuman.
-- Pembayaran simulasi Virtual Account atau QRIS, unggah bukti pembayaran JPG, PNG, atau WEBP maksimal 2 MB, serta verifikasi pembayaran oleh admin.
-- Pusat bantuan untuk pertanyaan umum seputar persiapan, proses, dan perawatan setelah donor.
-- Panel admin untuk mengelola jadwal dan pengumuman serta memverifikasi akun, pendaftaran, dan pembayaran.
+## 📌 Fitur Utama
 
-## Cara Menggunakan Website
+### 🩸 Pendonor
 
-### Pendonor
+- Registrasi akun dan login
+- Mengelola profil pendonor
+- Mengunggah KTP untuk verifikasi akun
+- Melihat jadwal, lokasi, kuota, biaya, dan batas pendaftaran donor
+- Mendaftar pada jadwal donor yang tersedia
+- Melihat status dan riwayat pendaftaran
+- Memilih metode pembayaran simulasi Virtual Account atau QRIS
+- Mengunggah bukti pembayaran dan melihat status verifikasinya
+- Melihat notifikasi dan pengumuman
+- Mengakses informasi persiapan, proses, dan perawatan setelah donor melalui Bantuan Donor
 
-1. Buka halaman **Layanan & Jadwal Donor** untuk melihat jadwal yang tersedia, alamat, tanggal, jam, kuota, biaya, dan waktu penutupan pendaftaran. Alamat membuka Google Maps jika admin memasukkan tautannya.
-2. Buat akun melalui menu **Daftar**. Lengkapi data diri dan unggah KTP. Setelah registrasi, masuk menggunakan email dan kata sandi.
-3. Tunggu verifikasi akun dari admin. Jika akun ditolak, buka **Profil**, baca alasan penolakan, perbaiki data, lalu unggah KTP baru untuk mengirim ulang verifikasi.
-4. Setelah akun disetujui, pilih jadwal yang masih dibuka dan tekan **Daftar Jadwal Ini**. Periksa data diri dan jadwal sebelum mengirim pendaftaran.
-5. Pantau status pendaftaran melalui **Dashboard** atau **Riwayat Pendaftaran**. Pembayaran tersedia setelah admin menyetujui pendaftaran.
-6. Pada halaman pembayaran, pilih Virtual Account atau QRIS. Gunakan tombol salin untuk nomor Virtual Account atau tombol unduh untuk gambar QRIS. Unggah bukti pembayaran sesuai format dan batas ukuran yang tertera, lalu kirim untuk diverifikasi admin. Metode dan kode pembayaran pada aplikasi ini merupakan simulasi.
-7. Periksa status pembayaran dan alasan penolakan, jika ada, pada riwayat pendaftaran. Gunakan menu **Bantuan Donor** untuk membaca informasi umum atau bertanya kepada asisten donor.
+### 👨‍💼 Administrator
 
-### Admin
+- Login Admin dan Dashboard Admin
+- Mengelola jadwal donor
+- Mengelola pengumuman
+- Memverifikasi akun dan dokumen KTP pendonor
+- Menyetujui atau menolak pendaftaran donor
+- Memeriksa dan memverifikasi bukti pembayaran
+- Memberikan alasan penolakan akun, pendaftaran, atau pembayaran
+- Melihat data pendonor dan pendaftar
 
-1. Masuk menggunakan akun admin, lalu gunakan dashboard untuk melihat ringkasan akun, pendaftaran, dan pembayaran yang menunggu.
-2. Buka **Verifikasi Akun** untuk memeriksa data pendonor dan melihat KTP. Setujui akun atau isi alasan penolakan sebelum menolaknya.
-3. Buka **Jadwal Donor** untuk menambah, mengubah, atau menghapus jadwal. Admin dapat mengatur alamat, tautan Google Maps, tanggal dan jam kegiatan, kuota, biaya, serta tanggal dan waktu penutupan pendaftaran. Batas penutupan dapat diedit untuk memperpanjang pendaftaran, termasuk setelah batas sebelumnya terlewati.
-4. Pilih jadwal untuk melihat pendaftar. Buka detail pendaftaran untuk memeriksa data dan bukti pembayaran, lalu perbarui status pendaftaran atau pembayaran. Jika menolak, berikan alasan agar pendonor mengetahui hal yang perlu diperbaiki.
-5. Buka **Pengumuman** untuk membuat, mengubah, atau menghapus informasi yang ditampilkan pada dashboard pendonor.
+---
 
-## Teknologi
+# 🛠 Teknologi
 
-- PHP 8.3 atau lebih baru
 - Laravel 13
+- PHP 8.3 atau lebih baru
 - MySQL
-- Node.js dan npm
-- Bootstrap 5 dan Vite
+- Bootstrap 5
+- Blade Template
+- Vite, Node.js, dan npm
 
-## Menjalankan secara lokal
+---
 
-Pastikan PHP, Composer, Node.js, npm, dan MySQL sudah tersedia.
+# 📂 Struktur Fitur
 
-1. Pasang dependency:
+```text
+Halaman Publik
+│
+├── Beranda
+└── Layanan dan Jadwal Donor
 
-   ```bash
-   composer install
-   npm install
-   ```
+Autentikasi
+│
+├── Registrasi
+├── Login
+├── Pemulihan Kata Sandi
+└── Logout
 
-2. Buat file `.env` dari contoh:
+Pendonor
+│
+├── Dashboard
+├── Profil dan Verifikasi Akun
+├── Pendaftaran Donor
+├── Pembayaran
+├── Riwayat Pendaftaran dan Notifikasi
+└── Bantuan Donor
 
-   ```bash
-   cp .env.example .env
-   ```
-
-   Di Windows PowerShell:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-3. Buat database MySQL, lalu atur `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` pada `.env`.
-
-4. Buat application key, jalankan migrasi dan data demo, lalu build asset:
-
-   ```bash
-   php artisan key:generate
-   php artisan migrate --seed
-   npm run build
-   ```
-
-5. Jalankan aplikasi:
-
-   ```bash
-   php artisan serve
-   ```
-
-   Buka `http://127.0.0.1:8000`.
-
-Untuk mengembangkan tampilan sambil menjalankan aplikasi, gunakan `npm run dev` pada terminal terpisah.
-
-## Akun demo
-
-Seeder membuat akun berikut:
-
-| Peran | Email | Kata sandi |
-| --- | --- | --- |
-| Admin | `admin@donor.test` | `admin12345` |
-| Pendonor disetujui | `andi@donor.test` | `donor12345` |
-| Pendonor menunggu verifikasi | `siti@donor.test` | `donor12345` |
-
-Akun demo hanya untuk pengembangan lokal. Ganti atau hapus kredensial demo sebelum aplikasi digunakan di lingkungan produksi.
-
-## Pengujian dan pemeriksaan format
-
-Jalankan seluruh pengujian:
-
-```bash
-php artisan test
+Administrator
+│
+├── Dashboard
+├── Verifikasi Akun dan Dokumen KTP
+├── Manajemen Jadwal dan Pendaftar
+├── Verifikasi Pendaftaran dan Pembayaran
+└── Manajemen Pengumuman
 ```
 
-Build asset frontend:
+---
+
+# 🗄 Database
+
+Beberapa tabel utama:
+
+- `users` - akun, profil, peran, status verifikasi, dan dokumen identitas
+- `donor_schedules` - jadwal, lokasi, kuota, biaya, dan batas pendaftaran
+- `donor_registrations` - data pendaftaran, status, dan informasi pembayaran
+- `announcements` - pengumuman yang dikelola admin
+- `donor_notifications` - notifikasi untuk pendonor
+
+---
+
+# 📄 Alur Pendaftaran
+
+1. Pendonor mendaftar akun dan mengunggah KTP.
+2. Admin memverifikasi akun pendonor.
+3. Pendonor yang akunnya disetujui memilih jadwal donor yang masih dibuka.
+4. Pendonor mengisi dan mengirim formulir pendaftaran.
+5. Admin memeriksa pendaftaran dan menyetujui atau menolaknya dengan alasan.
+6. Setelah pendaftaran disetujui, pendonor memilih metode pembayaran simulasi.
+7. Pendonor mengunggah bukti pembayaran untuk diperiksa admin.
+8. Admin memverifikasi pembayaran dan pendonor dapat melihat status akhirnya.
+
+---
+
+# 📷 Tampilan Sistem
+
+Halaman Publik
+
+- Beranda DonorDarah
+- Informasi layanan dan jadwal donor
+- Detail lokasi, kuota, biaya, serta batas pendaftaran
+
+Pendonor
+
+- Dashboard
+- Profil dan verifikasi akun
+- Formulir pendaftaran donor
+- Pembayaran dan riwayat pendaftaran
+- Bantuan Donor
+
+Administrator
+
+- Dashboard Admin
+- Kelola jadwal donor dan pendaftar
+- Verifikasi akun dan dokumen KTP
+- Verifikasi pendaftaran dan pembayaran
+- Kelola pengumuman
+
+---
+
+# ⚙ Cara Menjalankan Project
+
+Pastikan PHP, Composer, Node.js, npm, dan MySQL sudah terpasang.
+
+Install dependency
 
 ```bash
+composer install
+npm install
+```
+
+Copy file environment
+
+```bash
+cp .env.example .env
+```
+
+Di Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Buat database MySQL, lalu sesuaikan `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` pada file `.env`.
+
+Buat application key, migrasikan database, jalankan seeder, dan build asset
+
+```bash
+php artisan key:generate
+php artisan migrate --seed
 npm run build
 ```
 
-Rapikan format PHP:
+Jalankan server
 
 ```bash
-vendor/bin/pint --dirty --format agent
+php artisan serve
 ```
 
-## Catatan dokumen KTP
+Buka browser
 
-File KTP disimpan pada disk `local` Laravel di direktori privat, tidak dipublikasikan melalui `public/storage`. Admin yang sudah login dapat melihat dokumen melalui halaman verifikasi akun. Jangan memindahkan dokumen identitas ke disk publik.
+```text
+http://127.0.0.1:8000
+```
+
+Untuk mengembangkan tampilan, jalankan `npm run dev` di terminal terpisah.
+
+---
+
+# 👤 Akun Demo
+
+## Administrator
+
+```text
+Email    : admin@donor.test
+Password : admin12345
+```
+
+## Pendonor Disetujui
+
+```text
+Email    : andi@donor.test
+Password : donor12345
+```
+
+## Pendonor Menunggu Verifikasi
+
+```text
+Email    : siti@donor.test
+Password : donor12345
+```
+
+Akun demo digunakan untuk pengembangan lokal. Ganti atau hapus kredensial demo sebelum aplikasi digunakan di lingkungan produksi.
+
+---
+
+# 📚 Tujuan Pengembangan
+
+Proyek ini dikembangkan sebagai implementasi Sistem Informasi Pendaftaran Donor Darah berbasis web. Sistem dirancang untuk memudahkan masyarakat menemukan jadwal donor serta membantu admin mengelola pendaftaran dan proses verifikasi secara digital.
+
+---
+
+# 📄 Lisensi
+
+Proyek ini dibuat untuk keperluan pembelajaran, tugas akademik, dan pengembangan sistem informasi menggunakan Framework Laravel.
+
+---
 
 ## Bantuan AI
 
-- [ChatGPT — percakapan bantuan 1](https://chatgpt.com/share/6b0e9be0-31d0-83ec-982d-cc68b9b98b48)
-- [ChatGPT — percakapan bantuan 2](https://chatgpt.com/share/6b0e9bf3-131c-83ec-92d5-452eeb71af61)
-- [Codex AI Agent — percakapan 1](https://chatgpt.com/s/cx_6b0ea2ab90388191b73412a5dfb1ec68)
-- [Codex AI Agent — percakapan 2](https://chatgpt.com/s/cx_6b0ea2bc45ac819196d3844d5f59ca7d)
+- [ChatGPT - percakapan bantuan 1](https://chatgpt.com/share/6b0e9be0-31d0-83ec-982d-cc68b9b98b48)
+- [ChatGPT - percakapan bantuan 2](https://chatgpt.com/share/6b0e9bf3-131c-83ec-92d5-452eeb71af61)
+- [Codex AI Agent - percakapan 1](https://chatgpt.com/s/cx_6b0ea2ab90388191b73412a5dfb1ec68)
+- [Codex AI Agent - percakapan 2](https://chatgpt.com/s/cx_6b0ea2bc45ac819196d3844d5f59ca7d)
 
-## Keamanan repository
+---
 
-Jangan commit `.env`, kredensial, dokumen KTP, bukti pembayaran, atau file hasil build lokal. Pastikan `APP_DEBUG=false` dan kredensial database produksi disimpan dengan aman saat deployment.
+© 2026 DonorDarah
