@@ -154,6 +154,7 @@ Buat application key, migrasikan database, jalankan seeder, dan build asset
 php artisan key:generate
 php artisan migrate --seed
 npm run build
+npm run dev
 ```
 
 Jalankan server
