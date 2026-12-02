@@ -97,7 +97,7 @@ Beberapa tabel utama:
 3. Pendonor yang akunnya disetujui memilih jadwal donor yang masih dibuka.
 4. Pendonor mengisi dan mengirim formulir pendaftaran.
 5. Admin memeriksa pendaftaran dan menyetujui atau menolaknya dengan alasan.
-6. Setelah pendaftaran disetujui, pendonor memilih metode pembayaran simulasi.
+6. Setelah pendaftaran disetujui, pendonor memilih metode pembayaran (simulasi).
 7. Pendonor mengunggah bukti pembayaran untuk diperiksa admin.
 8. Admin memverifikasi pembayaran dan pendonor dapat melihat status akhirnya.
 
@@ -109,7 +109,6 @@ Halaman Publik
 
 - Beranda DonorDarah
 - Informasi layanan dan jadwal donor
-- Detail lokasi, kuota, biaya, serta batas pendaftaran
 
 Pendonor
 
@@ -118,6 +117,7 @@ Pendonor
 - Formulir pendaftaran donor
 - Pembayaran dan riwayat pendaftaran
 - Bantuan Donor
+- AI Chatbot DonorDarah
 
 Administrator
 
