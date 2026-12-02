@@ -1,4 +1,4 @@
-# 🎓 DonorDarah
+# 🩸 DonorDarah
 
 DonorDarah merupakan Sistem Informasi Pendaftaran Donor Darah berbasis web yang dibangun menggunakan **Laravel 13**. Sistem ini membantu masyarakat melihat jadwal donor, mendaftar secara online, mengunggah bukti pembayaran simulasi, serta memantau status pendaftaran. Admin dapat mengelola jadwal dan pengumuman serta memverifikasi akun, pendaftaran, dan pembayaran pendonor.
 
@@ -146,12 +146,6 @@ Copy file environment
 cp .env.example .env
 ```
 
-Di Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
 Buat database MySQL, lalu sesuaikan `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` pada file `.env`.
 
 Buat application key, migrasikan database, jalankan seeder, dan build asset
@@ -187,14 +181,12 @@ Email    : admin@donor.test
 Password : admin12345
 ```
 
-## Pendonor Disetujui
+## Pendonor 
 
 ```text
 Email    : andi@donor.test
 Password : donor12345
 ```
-
-## Pendonor Menunggu Verifikasi
 
 ```text
 Email    : siti@donor.test
