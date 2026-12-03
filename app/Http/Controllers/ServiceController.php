@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DonorSchedule;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ServiceController extends Controller
 {
@@ -26,7 +27,8 @@ class ServiceController extends Controller
         $registeredScheduleIds = [];
 
         if (Auth::check()) {
-            $registeredScheduleIds = Auth::user()->donorRegistrations()
+            $registeredScheduleIds = DB::table('donor_registrations')
+                ->where('user_id', Auth::id())
                 ->whereIn('registration_status', ['pending', 'approved'])
                 ->pluck('donor_schedule_id')
                 ->all();

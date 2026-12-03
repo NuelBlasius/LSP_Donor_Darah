@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AnnouncementController extends Controller
 {
     private function authorizeAdmin(): void
     {
-        abort_unless(auth()->user()->role === 'admin', 403, 'Akses hanya untuk admin.');
+        abort_unless(Auth::user()?->role === 'admin', 403, 'Akses hanya untuk admin.');
     }
 
     public function index()
@@ -35,7 +36,7 @@ class AnnouncementController extends Controller
             'content' => ['required', 'string'],
         ]);
 
-        $data['admin_id'] = auth()->id();
+        $data['admin_id'] = Auth::id();
         Announcement::create($data);
 
         return redirect()->route('admin.announcements.index')->with('success', 'Pengumuman berhasil dibuat.');
