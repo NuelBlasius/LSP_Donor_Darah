@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\DonorNotification;
+use App\Models\DonorRegistration;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -97,14 +98,16 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
-        $registrations = $user->donorRegistrations()
+        $registrations = DonorRegistration::where('user_id', $user->id)
             ->with('schedule')
             ->latest()
             ->take(5)
             ->get();
-        $totalRegistrations = $user->donorRegistrations()->count();
-        $pendingRegistrations = $user->donorRegistrations()->where('registration_status', 'pending')->count();
-        $pendingPayments = $user->donorRegistrations()
+        $totalRegistrations = DonorRegistration::where('user_id', $user->id)->count();
+        $pendingRegistrations = DonorRegistration::where('user_id', $user->id)
+            ->where('registration_status', 'pending')
+            ->count();
+        $pendingPayments = DonorRegistration::where('user_id', $user->id)
             ->whereNotNull('payment_proof')
             ->where('payment_status', 'pending')
             ->count();
