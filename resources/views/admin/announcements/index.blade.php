@@ -18,7 +18,7 @@
                     <p class="text-secondary announcement-content-scroll app-scrollable">{{ $announcement->content }}</p>
                     <div class="d-flex gap-2">
                         <a href="{{ route('admin.announcements.edit', $announcement) }}" class="btn btn-sm btn-outline-primary">Edit</a>
-                        <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" onsubmit="return confirm('Hapus pengumuman ini?');">@csrf @method('DELETE')
+                        <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" data-confirm-title="Hapus pengumuman?" data-confirm-message="Pengumuman ini akan dihapus secara permanen." data-confirm-label="Hapus">@csrf @method('DELETE')
                             <button class="btn btn-sm btn-outline-danger">Hapus</button>
                         </form>
                     </div>

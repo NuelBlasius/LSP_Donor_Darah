@@ -25,7 +25,7 @@
     </div>
     <div class="d-flex flex-wrap gap-2">
         <a href="{{ route('admin.schedules.edit', $schedule) }}" class="btn btn-outline-primary">Edit jadwal</a>
-        <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" onsubmit="return confirm('Hapus jadwal ini? Pendaftaran terkait juga akan terhapus.');">
+        <form method="POST" action="{{ route('admin.schedules.destroy', $schedule) }}" data-confirm-title="Hapus jadwal?" data-confirm-message="Pendaftaran terkait juga akan terhapus." data-confirm-label="Hapus">
             @csrf
             @method('DELETE')
             <button class="btn btn-outline-danger" type="submit">Hapus jadwal</button>

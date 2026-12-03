@@ -881,10 +881,10 @@ const isLogoutUrl = (value) => {
     }
 };
 
-let pendingLogoutAction = null;
+let pendingConfirmationAction = null;
 
-const getLogoutDialog = () => {
-    let dialog = document.getElementById('logout-confirmation-dialog');
+const getConfirmationDialog = () => {
+    let dialog = document.getElementById('action-confirmation-dialog');
 
     if (dialog) {
         return dialog;
@@ -892,43 +892,44 @@ const getLogoutDialog = () => {
 
     const style = document.createElement('style');
     style.textContent = `
-        #logout-confirmation-dialog {
-            width: min(100% - 2rem, 24rem);
-            max-width: 24rem;
-            padding: 1.5rem;
+        #action-confirmation-dialog {
+            width: min(100% - 2rem, 32rem);
+            max-width: 32rem;
+            padding: 2rem;
             border: 1px solid #f1d5d9;
-            border-radius: 1rem;
+            border-radius: 1.25rem;
             color: #172033;
             box-shadow: 0 1.25rem 3rem rgb(22 32 51 / 20%);
         }
-        #logout-confirmation-dialog::backdrop {
+        #action-confirmation-dialog::backdrop {
             background: rgb(20 25 35 / 45%);
             backdrop-filter: blur(2px);
         }
-        #logout-confirmation-dialog h2 {
+        #action-confirmation-dialog h2 {
             margin: 0 0 .5rem;
-            font-size: 1.25rem;
+            font-size: 1.5rem;
         }
-        #logout-confirmation-dialog p {
+        #action-confirmation-dialog p {
             margin: 0;
             color: #687386;
+            font-size: 1.25rem;
         }
-        #logout-confirmation-dialog .logout-dialog-actions {
+        #action-confirmation-dialog .confirmation-dialog-actions {
             display: flex;
             justify-content: flex-end;
-            gap: .625rem;
-            margin-top: 1.25rem;
+            gap: .75rem;
+            margin-top: 1.75rem;
         }
-        #logout-confirmation-dialog button {
-            padding: .55rem .9rem;
+        #action-confirmation-dialog button {
+            padding: .65rem 1.15rem;
             border: 1px solid #cbd2dc;
-            border-radius: .55rem;
+            border-radius: .75rem;
             background: #fff;
             color: #344054;
             font: inherit;
             cursor: pointer;
         }
-        #logout-confirmation-dialog button[data-confirm-logout] {
+        #action-confirmation-dialog button[data-confirm-action] {
             border-color: #c91f32;
             background: #c91f32;
             color: #fff;
@@ -937,38 +938,39 @@ const getLogoutDialog = () => {
     document.head.append(style);
 
     dialog = document.createElement('dialog');
-    dialog.id = 'logout-confirmation-dialog';
-    dialog.setAttribute('aria-labelledby', 'logout-confirmation-title');
+    dialog.id = 'action-confirmation-dialog';
+    dialog.setAttribute('aria-labelledby', 'action-confirmation-title');
+    dialog.setAttribute('aria-describedby', 'action-confirmation-message');
     dialog.innerHTML = `
-        <h2 id="logout-confirmation-title">Keluar dari akun?</h2>
-        <p>Anda yakin ingin mengakhiri sesi saat ini?</p>
-        <div class="logout-dialog-actions">
-            <button type="button" data-cancel-logout>Batal</button>
-            <button type="button" data-confirm-logout>Keluar</button>
+        <h2 id="action-confirmation-title"></h2>
+        <p id="action-confirmation-message"></p>
+        <div class="confirmation-dialog-actions">
+            <button type="button" data-cancel-action>Batal</button>
+            <button type="button" data-confirm-action></button>
         </div>
     `;
 
-    dialog.querySelector('[data-cancel-logout]').addEventListener('click', () => {
-        pendingLogoutAction = null;
+    dialog.querySelector('[data-cancel-action]').addEventListener('click', () => {
+        pendingConfirmationAction = null;
         dialog.close();
     });
 
-    dialog.querySelector('[data-confirm-logout]').addEventListener('click', () => {
-        const action = pendingLogoutAction;
-        pendingLogoutAction = null;
+    dialog.querySelector('[data-confirm-action]').addEventListener('click', () => {
+        const action = pendingConfirmationAction;
+        pendingConfirmationAction = null;
         dialog.close();
         action?.();
     });
 
     dialog.addEventListener('click', (event) => {
         if (event.target === dialog) {
-            pendingLogoutAction = null;
+            pendingConfirmationAction = null;
             dialog.close();
         }
     });
 
     dialog.addEventListener('cancel', () => {
-        pendingLogoutAction = null;
+        pendingConfirmationAction = null;
     });
 
     document.body.append(dialog);
@@ -976,29 +978,44 @@ const getLogoutDialog = () => {
     return dialog;
 };
 
-const confirmLogout = (action) => {
-    pendingLogoutAction = action;
-    getLogoutDialog().showModal();
+const confirmAction = ({ title, message, confirmLabel }, action) => {
+    const dialog = getConfirmationDialog();
+    dialog.querySelector('#action-confirmation-title').textContent = title;
+    dialog.querySelector('#action-confirmation-message').textContent = message;
+    dialog.querySelector('[data-confirm-action]').textContent = confirmLabel;
+    pendingConfirmationAction = action;
+    dialog.showModal();
 };
 
-const confirmedLogoutForms = new WeakSet();
+const confirmedForms = new WeakSet();
 
 document.addEventListener('submit', (event) => {
     const form = event.target;
 
-    if (!(form instanceof HTMLFormElement) || !isLogoutUrl(form.action)) {
+    if (!(form instanceof HTMLFormElement)) {
         return;
     }
 
-    if (confirmedLogoutForms.has(form)) {
-        confirmedLogoutForms.delete(form);
+    if (confirmedForms.has(form)) {
+        confirmedForms.delete(form);
 
+        return;
+    }
+
+    const isLogout = isLogoutUrl(form.action);
+    const hasConfirmation = isLogout || form.dataset.confirmTitle;
+
+    if (!hasConfirmation) {
         return;
     }
 
     event.preventDefault();
-    confirmLogout(() => {
-        confirmedLogoutForms.add(form);
+    confirmAction({
+        title: isLogout ? 'Keluar dari akun?' : form.dataset.confirmTitle,
+        message: isLogout ? 'Anda yakin ingin mengakhiri sesi saat ini?' : form.dataset.confirmMessage,
+        confirmLabel: isLogout ? 'Keluar' : form.dataset.confirmLabel || 'Lanjutkan',
+    }, () => {
+        confirmedForms.add(form);
         form.requestSubmit(event.submitter ?? undefined);
     });
 });
@@ -1011,7 +1028,11 @@ document.addEventListener('click', (event) => {
     }
 
     event.preventDefault();
-    confirmLogout(() => {
+    confirmAction({
+        title: 'Keluar dari akun?',
+        message: 'Anda yakin ingin mengakhiri sesi saat ini?',
+        confirmLabel: 'Keluar',
+    }, () => {
         window.location.assign(logoutLink.href);
     });
 });
